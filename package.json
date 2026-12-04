@@ -1,13 +1,22 @@
 {
   "name": "device-fingerprint",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
-  },
-  "keywords": [],
-  "author": "",
+  "private": true,
   "license": "ISC",
-  "packageManager": "pnpm@10.33.4"
+  "packageManager": "pnpm@10.33.4",
+  "scripts": {
+    "prepare": "husky",
+    "dev:client": "pnpm --filter client dev",
+    "lint": "pnpm --filter client lint",
+    "build": "pnpm --filter client build"
+  },
+  "devDependencies": {
+    "husky": "^9.1.7",
+    "lint-staged": "^17.6.3"
+  },
+  "lint-staged": {
+  "apps/client/**/*.{ts,tsx,js,jsx,json}": [
+    "pnpm --filter client exec biome check --write --no-errors-on-unmatched"
+  ]
+  }
 }

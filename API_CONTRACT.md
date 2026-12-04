@@ -18,6 +18,7 @@
 
 ## 2. POST /api/visits/ — собрать слепок
 ### Request (JSON)
+```json
 {
   "event_slug": "den-otkrytyh-dverej",   // опционально
   "fingerprint_data": {
@@ -33,6 +34,7 @@
     "touch_support": true
   }
 }
+```
 
 ### Правила
 - `event_slug` отсутствует / null / "" / пробелы → нормализуем в null → Visit.event = null (прямой заход).
