@@ -7,6 +7,20 @@
       "source": "PyModel/react-frontend-skills",
       "sourceType": "github"
     },
+    "spring-boot": {
+      "commit": "4085c2a21e0dc6118be98044edefe72fbc84197b",
+      "computedHash": "dbf6a7121dfed0cba1373c0fbbfcdc366ed302ee6912be28c238651d2530a470",
+      "skillPath": "skills/spring-boot/SKILL.md",
+      "source": "full-stack-skills/spring-skills",
+      "sourceType": "github"
+    },
+    "spring-data-jpa": {
+      "commit": "4085c2a21e0dc6118be98044edefe72fbc84197b",
+      "computedHash": "a5b1af27fabdd4ece63515b01f78c4e2704870062e7028973fba6ab3d638500f",
+      "skillPath": "skills/spring-data-jpa/SKILL.md",
+      "source": "full-stack-skills/spring-skills",
+      "sourceType": "github"
+    },
     "tailwind": {
       "commit": "d21b8fc0588601020c15e618446be9ac0ac5fc45",
       "computedHash": "48970e0d3348c1785a161f63d7ea3ad3d11d4b0bf0c050e3b2b842ae77ec70e3",
