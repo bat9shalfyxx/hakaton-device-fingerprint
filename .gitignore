@@ -1,26 +1,24 @@
 # ==========================================
-# Python / Django
+# Java / Maven / Spring Boot
 # ==========================================
-__pycache__/
-*.py[cod]
-*$py.class
-*.so
-.Python
-*.egg-info/
-*.egg
-dist/
+target/
 build/
-.venv/
-venv/
-env/
-ENV/
+*.class
+*.jar
+*.war
+*.ear
+!.mvn/wrapper/maven-wrapper.jar
+.mvn/timing.properties
+.mvn/wrapper/maven-wrapper.properties.bak
+
+# ==========================================
+# Database (SQLite)
+# ==========================================
+data/
+*.db
+*.sqlite
 *.sqlite3
 *.sqlite3-journal
-db.sqlite3
-*.log
-local_settings.py
-media/
-staticfiles/
 
 # ==========================================
 # Node / React / Vite / pnpm
@@ -28,7 +26,6 @@ staticfiles/
 node_modules/
 .pnpm-store/
 dist/
-build/
 .vite/
 *.tsbuildinfo
 coverage/
