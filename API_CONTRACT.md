@@ -1,0 +1,69 @@
+# API_CONTRACT.md — Device Fingerprint
+Источник истины для интеграции Frontend ↔ Backend.
+Любое изменение формы JSON — сначала здесь, потом в коде. PR с меткой `contract`.
+
+## 1. Модель данных (backend)
+### Event
+- id: int (PK)
+- name: string
+- slug: string (unique)
+- created_at: datetime
+
+### Visit
+- id: int (PK)
+- event: Event | null   # null = прямой заход
+- fingerprint_hash: string (SHA-256, hex)
+- raw_data: object      # сырые данные + распарсенный User-Agent
+- created_at: datetime
+
+## 2. POST /api/visits/ — собрать слепок
+### Request (JSON)
+{
+  "event_slug": "den-otkrytyh-dverej",   // опционально
+  "fingerprint_data": {
+    "user_agent": "Mozilla/5.0...",
+    "screen_width": 1920,
+    "screen_height": 1080,
+    "device_pixel_ratio": 2.5,
+    "hardware_concurrency": 8,            // или null
+    "device_memory": 16,                  // или null
+    "platform": "Win32",
+    "language": "ru-RU",
+    "timezone": "Asia/Yekaterinburg",
+    "touch_support": true
+  }
+}
+
+### Правила
+- `event_slug` отсутствует / null / "" / пробелы → нормализуем в null → Visit.event = null (прямой заход).
+- `event_slug` передан, но Event не найден → 400 Bad Request (не 500, не игнор).
+- Обязательные поля `fingerprint_data`: все, кроме `hardware_concurrency` и `device_memory` (они `number | null`).
+- Неизвестные поля в `fingerprint_data` — игнорируем (forward-compat), но логируем в raw_data.
+
+### Хеш (SHA-256, hex)
+Считается ТОЛЬКО из этих 6 полей, в этом порядке, через "\n":
+  platform, screen_width, screen_height, device_pixel_ratio, hardware_concurrency, device_memory
+- null сериализуется строкой "null" (детерминированно).
+- user_agent, language, timezone, touch_support в хеш НЕ входят.
+- Числа — как есть (без локали), float — через repr.
+
+### Response 201
+{ "status": "ok", "visit_id": 42, "fingerprint_hash": "a1b2c3..." }
+
+### Ошибки
+- 400: { "status": "error", "errors": { "<field>": "<message>" } }
+- 404: { "status": "error", "errors": { "detail": "Event not found" } }
+- 500: { "status": "error", "errors": { "detail": "Internal error" } }
+
+## 3. GET /api/events/<slug>/qr/
+Возвращает PNG (Content-Type: image/png).
+QR ведёт на: <PUBLIC_BASE_URL или request host>/event/<slug>?source=qr
+- 404, если Event не найден.
+
+## 4. Соответствие frontend-типам
+`client/src/types/fingerprint.type.ts` — зеркало раздела 2.
+При изменении контракта правим оба места в одном PR (метка `contract`).
+
+## 5. Контрольный пример (приёмка)
+4 записи: 2 телефона (QR «День открытых дверей» + «Вебинар»), 2 компьютера («Вебинар» + прямой заход).
+Хеши внутри пары совпадают. 3 записи с Event, 1 — event = null.
