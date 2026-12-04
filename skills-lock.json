@@ -1,0 +1,33 @@
+{
+  "skills": {
+    "react": {
+      "commit": "d21b8fc0588601020c15e618446be9ac0ac5fc45",
+      "computedHash": "d18cff46b8581c0f261ec0255a39ef21457b88c7a4fdcf8222018b2d9917ad1b",
+      "skillPath": "skills/react/SKILL.md",
+      "source": "PyModel/react-frontend-skills",
+      "sourceType": "github"
+    },
+    "tailwind": {
+      "commit": "d21b8fc0588601020c15e618446be9ac0ac5fc45",
+      "computedHash": "48970e0d3348c1785a161f63d7ea3ad3d11d4b0bf0c050e3b2b842ae77ec70e3",
+      "skillPath": "skills/tailwind/SKILL.md",
+      "source": "PyModel/react-frontend-skills",
+      "sourceType": "github"
+    },
+    "typescript": {
+      "commit": "d21b8fc0588601020c15e618446be9ac0ac5fc45",
+      "computedHash": "62842665b2aad317ff1387080aaebddba22b4e0b49bfe4f55adf60325c1688db",
+      "skillPath": "skills/typescript/SKILL.md",
+      "source": "PyModel/react-frontend-skills",
+      "sourceType": "github"
+    },
+    "ui-design": {
+      "commit": "d21b8fc0588601020c15e618446be9ac0ac5fc45",
+      "computedHash": "143fbe4d8ff7e11b81dc0e32bdc20c67118c3ace111a94a162a5efcdb733f13a",
+      "skillPath": "skills/ui-design/SKILL.md",
+      "source": "PyModel/react-frontend-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
