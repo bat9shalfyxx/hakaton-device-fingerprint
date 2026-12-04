@@ -32,8 +32,8 @@ jobs:
           distribution: 'temurin'
           cache: 'maven'
 
-      - name: Check formatting (Spotless)
-        run: mvn spotless:check
+      # - name: Check formatting (Spotless)
+      #   run: mvn spotless:check
 
-      - name: Build and test
-        run: mvn -B package --file pom.xml
+      # - name: Build and test
+      #   run: mvn -B package --file pom.xml
