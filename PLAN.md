@@ -28,6 +28,7 @@
 5. **Напарник делает код-ревью** → если всё ок, нажимает «Approve».
     
 6. **Вы нажимаете «Squash and Merge»** (см. ниже) → код попадает в `main`.
+
 ## 1. Общая информация
 - **Название проекта:** Device Fingerprint (или `hakaton-device-fingerprint`)
     
@@ -53,7 +54,7 @@ ___
 
 ```
 hakaton-device-fingerprint/
-├── .agents/skills/              # Общие скиллы
+├── .agents/skills/              # Общие скиллы (custom-skills)
 ├── .github/workflows/
 │   ├── backend.yml              # CI для Java
 │   └── frontend.yml             # CI для React
@@ -72,7 +73,7 @@ hakaton-device-fingerprint/
 │   └── server/                  # Java Spring Boot
 │       ├── src/
 │       │   ├── main/
-│       │   │   ├── java/com/fingerpint/demo/
+│       │   │   ├── java/com/fingerprint/demo/  # ← исправлено
 │       │   │   │   ├── TrackerApplication.java
 │       │   │   │   ├── config/              # SQLite, CORS
 │       │   │   │   ├── common/
@@ -90,11 +91,15 @@ hakaton-device-fingerprint/
 │       │   │   │       ├── VisitService.java
 │       │   │   │       └── VisitController.java
 │       │   │   └── resources/
-│       │          └── application.properties
+│       │   │       └── application.properties   # (или .yaml — выберите одно)
+│       │   └── test/                          # H2 in-memory
 │       ├── pom.xml
 │       └── mvnw
 ├── pnpm-workspace.yaml
 ├── package.json                 # корневой (husky, lint-staged)
+├── .gitattributes
+├── AGENTS.md
+├── .env.example                 # ←  (пример переменных окружения)
 ├── .pre-commit-config.yaml      # (опционально) Spotless для Java
 ├── CONTRIBUTING.md
 ├── API_CONTRACT.md
