@@ -72,7 +72,7 @@ hakaton-device-fingerprint/
 │   └── server/                  # Java Spring Boot
 │       ├── src/
 │       │   ├── main/
-│       │   │   ├── java/com/uraladmission/tracker/
+│       │   │   ├── java/com/fingerpint/demo/
 │       │   │   │   ├── TrackerApplication.java
 │       │   │   │   ├── config/              # SQLite, CORS
 │       │   │   │   ├── common/
