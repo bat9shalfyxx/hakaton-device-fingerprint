@@ -14,11 +14,11 @@ build/
 # ==========================================
 # Database (SQLite)
 # ==========================================
-data/
+data/*
+!data/.gitkeep
 *.db
 *.sqlite
 *.sqlite3
-*.sqlite3-journal
 
 # ==========================================
 # Node / React / Vite / pnpm
