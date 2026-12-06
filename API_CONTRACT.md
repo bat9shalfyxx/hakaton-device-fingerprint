@@ -91,7 +91,7 @@ QR ведёт на: <PUBLIC_BASE_URL или request host>/event/<slug>?source=qr
   }
 ]
 ```
-Примечание: Если визит прямой (event = null), поля event_slug и event_name возвращаются как null.
+Примечание: Если визит прямой (event = null), поля event_slug, event_name и public_url возвращаются как null.
 
 ### 4.2. GET /api/events/
 Возвращает список всех мероприятий. Используется для выпадающего списка при генерации QR-кода.
@@ -103,10 +103,14 @@ QR ведёт на: <PUBLIC_BASE_URL или request host>/event/<slug>?source=qr
     "id": 1,
     "name": "День открытых дверей",
     "slug": "den-otkrytyh-dverej",
-    "created_at": "2026-12-06T10:00:00Z"
+    "created_at": "2026-12-06T10:00:00Z",
+    "public_url": "http://192.168.1.50:5173/event/den-otkrytyh-dverej?source=qr"
   }
 ]
 ```
+
+`public_url` собирается как `<app.public-base-url>/event/<slug>?source=qr`
+(базовый URL — из `app.public-base-url`, по умолчанию `http://localhost:5173`).
 
 ### 4.3. POST /api/events/
 Создание нового мероприятия.
@@ -117,10 +121,19 @@ QR ведёт на: <PUBLIC_BASE_URL или request host>/event/<slug>?source=qr
 
 **Response 201 (Created):**
 ```json
-{ "id": 1, "name": "День открытых дверей", "slug": "den-otkrytyh-dverej", "created_at": "..." }
+{
+  "id": 1,
+  "name": "День открытых дверей",
+  "slug": "den-otkrytyh-dverej",
+  "created_at": "2026-12-06T10:00:00Z",
+  "public_url": "http://localhost:5173/event/den-otkrytyh-dverej?source=qr"
+}
 ```
 
-**Правила:** `slug` должен быть уникальным, иначе `400`.
+**Правила:** `name` и `slug` обязательны; `slug` должен быть уникальным, иначе `400`:
+```json
+{ "status": "error", "errors": { "slug": "Slug already exists" } }
+```
 
 ## 5. Соответствие frontend-типам
 `client/src/types/fingerprint.type.ts` — зеркало раздела 2.
