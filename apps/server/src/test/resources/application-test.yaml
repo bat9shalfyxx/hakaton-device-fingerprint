@@ -1,0 +1,13 @@
+spring:
+  datasource:
+    url: jdbc:sqlite:target/test.db?busy_timeout=5000
+    driver-class-name: org.sqlite.JDBC
+
+  jpa:
+    database-platform: org.hibernate.community.dialect.SQLiteDialect
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: false
+
+app:
+  public-base-url: http://localhost:5173
