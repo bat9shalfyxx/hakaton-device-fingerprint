@@ -63,7 +63,7 @@ QR ведёт на: <PUBLIC_BASE_URL или request host>/event/<slug>?source=qr
 - 404, если Event не найден.
 
 ## 4. Read-эндпоинты (для Admin-панели)
-## 4.1. GET /api/visits/
+### 4.1. GET /api/visits/
 Возвращает список всех посещений. Используется для дашборда.
 
 **Response 200 (OK):**
@@ -73,6 +73,7 @@ QR ведёт на: <PUBLIC_BASE_URL или request host>/event/<slug>?source=qr
     "id": 42,
     "event_slug": "den-otkrytyh-dverej",
     "event_name": "День открытых дверей",
+    "public_url": "http://192.168.1.50:5173/event/den-otkrytyh-dverej?source=qr",
     "fingerprint_hash": "a1b2c3...",
     "raw_data": {
       "user_agent": "Mozilla/5.0...",
@@ -92,10 +93,10 @@ QR ведёт на: <PUBLIC_BASE_URL или request host>/event/<slug>?source=qr
 ```
 Примечание: Если визит прямой (event = null), поля event_slug и event_name возвращаются как null.
 
-## 4.2. GET /api/events/
+### 4.2. GET /api/events/
 Возвращает список всех мероприятий. Используется для выпадающего списка при генерации QR-кода.
-**Response 200 (OK):**
 
+**Response 200 (OK):**
 ```json
 [
   {
@@ -106,6 +107,20 @@ QR ведёт на: <PUBLIC_BASE_URL или request host>/event/<slug>?source=qr
   }
 ]
 ```
+
+### 4.3. POST /api/events/
+Создание нового мероприятия.
+**Request:**
+```json
+{ "name": "День открытых дверей", "slug": "den-otkrytyh-dverej" }
+```
+
+**Response 201 (Created):**
+```json
+{ "id": 1, "name": "День открытых дверей", "slug": "den-otkrytyh-dverej", "created_at": "..." }
+```
+
+**Правила:** `slug` должен быть уникальным, иначе `400`.
 
 ## 5. Соответствие frontend-типам
 `client/src/types/fingerprint.type.ts` — зеркало раздела 2.
