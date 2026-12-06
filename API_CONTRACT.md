@@ -7,14 +7,14 @@
 - id: int (PK)
 - name: string
 - slug: string (unique)
-- created_at: datetime
+- created_at: datetime (ISO-8601 UTC, например `2026-12-06T18:24:26Z`)
 
 ### Visit
 - id: int (PK)
 - event: Event | null   # null = прямой заход
 - fingerprint_hash: string (SHA-256, hex)
-- raw_data: object      # сырые данные + распарсенный User-Agent
-- created_at: datetime
+- raw_data: object      # сырые данные; минимум — 10 полей fingerprint_data
+- created_at: datetime (ISO-8601 UTC, например `2026-12-06T18:24:26Z`)
 
 ## 2. POST /api/visits/ — собрать слепок
 ### Request (JSON)
@@ -47,24 +47,26 @@
   platform, screen_width, screen_height, device_pixel_ratio, hardware_concurrency, device_memory
 - null сериализуется строкой "null" (детерминированно).
 - user_agent, language, timezone, touch_support в хеш НЕ входят.
-- Числа — как есть (без локали), float — через repr.
+- Числа — как есть (без локали), double — через `Double.toString`.
 
 ### Response 201
 { "status": "ok", "visit_id": 42, "fingerprint_hash": "a1b2c3..." }
 
 ### Ошибки
 - 400: { "status": "error", "errors": { "<field>": "<message>" } }
-- 404: { "status": "error", "errors": { "detail": "Event not found" } }
+- 400 (мероприятие не найдено): { "status": "error", "errors": { "event_slug": "Event not found" } }
 - 500: { "status": "error", "errors": { "detail": "Internal error" } }
 
 ## 3. GET /api/events/<slug>/qr/
 Возвращает PNG (Content-Type: image/png).
-QR ведёт на: <PUBLIC_BASE_URL или request host>/event/<slug>?source=qr
-- 404, если Event не найден.
+QR кодирует `public_url` мероприятия: `<app.public-base-url>/event/<slug>?source=qr`.
+- 404, если Event не найден: `{ "status": "error", "errors": { "detail": "Event not found" } }`.
+- 500 при ошибке генерации: `{ "status": "error", "errors": { "detail": "Internal error" } }`.
 
-## 4. Read-эндпоинты (для Admin-панели)
+## 4. Эндпоинты для Admin-панели
 ### 4.1. GET /api/visits/
 Возвращает список всех посещений. Используется для дашборда.
+Сортировка: `created_at` по убыванию (новые сверху).
 
 **Response 200 (OK):**
 ```json
@@ -73,7 +75,6 @@ QR ведёт на: <PUBLIC_BASE_URL или request host>/event/<slug>?source=qr
     "id": 42,
     "event_slug": "den-otkrytyh-dverej",
     "event_name": "День открытых дверей",
-    "public_url": "http://192.168.1.50:5173/event/den-otkrytyh-dverej?source=qr",
     "fingerprint_hash": "a1b2c3...",
     "raw_data": {
       "user_agent": "Mozilla/5.0...",
@@ -92,9 +93,12 @@ QR ведёт на: <PUBLIC_BASE_URL или request host>/event/<slug>?source=qr
 ]
 ```
 Примечание: Если визит прямой (event = null), поля event_slug и event_name возвращаются как null.
+Поля `public_url` в визите нет: публичная ссылка принадлежит мероприятию (раздел 4.2).
+`id` — идентификатор визита; в ответе `POST /api/visits/` тот же идентификатор называется `visit_id`.
 
 ### 4.2. GET /api/events/
 Возвращает список всех мероприятий. Используется для выпадающего списка при генерации QR-кода.
+Сортировка: `id` по возрастанию.
 
 **Response 200 (OK):**
 ```json
@@ -103,10 +107,15 @@ QR ведёт на: <PUBLIC_BASE_URL или request host>/event/<slug>?source=qr
     "id": 1,
     "name": "День открытых дверей",
     "slug": "den-otkrytyh-dverej",
-    "created_at": "2026-12-06T10:00:00Z"
+    "created_at": "2026-12-06T10:00:00Z",
+    "public_url": "http://192.168.1.50:5173/event/den-otkrytyh-dverej?source=qr"
   }
 ]
 ```
+
+`public_url` собирается как `<app.public-base-url>/event/<slug>?source=qr`
+(базовый URL — из `app.public-base-url`, env `PUBLIC_BASE_URL`, по умолчанию `http://localhost:5173`).
+`<slug>` в `public_url` кодируется как path segment (URL-encoding).
 
 ### 4.3. POST /api/events/
 Создание нового мероприятия.
@@ -117,13 +126,24 @@ QR ведёт на: <PUBLIC_BASE_URL или request host>/event/<slug>?source=qr
 
 **Response 201 (Created):**
 ```json
-{ "id": 1, "name": "День открытых дверей", "slug": "den-otkrytyh-dverej", "created_at": "..." }
+{
+  "id": 1,
+  "name": "День открытых дверей",
+  "slug": "den-otkrytyh-dverej",
+  "created_at": "2026-12-06T10:00:00Z",
+  "public_url": "http://localhost:5173/event/den-otkrytyh-dverej?source=qr"
+}
 ```
 
-**Правила:** `slug` должен быть уникальным, иначе `400`.
+**Правила:**
+- `name` и `slug` обязательны и обрезаются по краям; пустые значения → `400`:
+  `{ "status": "error", "errors": { "name": "Name is required", "slug": "Slug is required" } }`
+- `slug` должен быть уникальным, иначе `400`:
+  `{ "status": "error", "errors": { "slug": "Slug already exists" } }`
+- `slug` — непустая строка; в `public_url` кодируется как path segment.
 
 ## 5. Соответствие frontend-типам
-`client/src/types/fingerprint.type.ts` — зеркало раздела 2.
+`apps/client/src/types/fingerprint.type.ts` — зеркало раздела 2.
 При изменении контракта правим оба места в одном PR (метка `contract`).
 
 ## 6. Контрольный пример (приёмка)
