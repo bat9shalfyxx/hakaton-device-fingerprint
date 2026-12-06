@@ -1,5 +1,7 @@
 package com.fingerprint.demo.common.exception;
 
+import java.util.LinkedHashMap;
+import java.util.Map;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -14,9 +16,6 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.NoHandlerFoundException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
-
-import java.util.LinkedHashMap;
-import java.util.Map;
 
 /**
  * Глобальный обработчик ошибок.
@@ -64,9 +63,7 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public ResponseEntity<Map<String, Object>> handleTypeMismatch(MethodArgumentTypeMismatchException ex) {
-        return error(HttpStatus.BAD_REQUEST, Map.of(
-                ex.getName(),
-                "Invalid value: expected " + expectedTypeName(ex)));
+        return error(HttpStatus.BAD_REQUEST, Map.of(ex.getName(), "Invalid value: expected " + expectedTypeName(ex)));
     }
 
     /**
@@ -127,9 +124,7 @@ public class GlobalExceptionHandler {
     }
 
     private static ResponseEntity<Map<String, Object>> error(HttpStatus status, Map<String, String> errors) {
-        return ResponseEntity.status(status).body(Map.of(
-                "status", "error",
-                "errors", errors));
+        return ResponseEntity.status(status).body(Map.of("status", "error", "errors", errors));
     }
 
     private static boolean hasText(String value) {

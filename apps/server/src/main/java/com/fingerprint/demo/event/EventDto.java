@@ -1,7 +1,6 @@
 package com.fingerprint.demo.event;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-
 import java.time.Instant;
 
 /**
@@ -15,5 +14,4 @@ public record EventDto(
         String name,
         String slug,
         @JsonProperty("created_at") Instant createdAt,
-        @JsonProperty("public_url") String publicUrl) {
-}
+        @JsonProperty("public_url") String publicUrl) {}

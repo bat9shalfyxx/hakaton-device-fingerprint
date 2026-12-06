@@ -1,17 +1,16 @@
 package com.fingerprint.demo.visit;
 
 import com.fingerprint.demo.event.Event;
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.util.List;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
-
-import java.time.Instant;
-import java.time.LocalDateTime;
-import java.time.ZoneId;
-import java.util.List;
 
 /**
  * Чтение визитов для админ-панели.
@@ -27,8 +26,7 @@ public class VisitService {
     private final VisitRepository visitRepository;
     private final ObjectMapper objectMapper;
 
-    public VisitService(VisitRepository visitRepository,
-                        ObjectMapper objectMapper) {
+    public VisitService(VisitRepository visitRepository, ObjectMapper objectMapper) {
         this.visitRepository = visitRepository;
         this.objectMapper = objectMapper;
     }
