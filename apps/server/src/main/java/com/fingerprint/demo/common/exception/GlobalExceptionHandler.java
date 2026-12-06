@@ -78,6 +78,19 @@ public class GlobalExceptionHandler {
     }
 
     /**
+     * Ошибки с явным статусом и привязкой к полям (например, занятый slug — 400).
+     */
+    @ExceptionHandler(ApiException.class)
+    public ResponseEntity<Map<String, Object>> handleApiException(ApiException ex) {
+        if (ex.getStatus().is5xxServerError()) {
+            log.error("Request failed with status {}: {}", ex.getStatus().value(), ex.getMessage(), ex);
+        } else {
+            log.warn("Request failed with status {}: {}", ex.getStatus().value(), ex.getErrors());
+        }
+        return error(ex.getStatus(), ex.getErrors());
+    }
+
+    /**
      * Неизвестный маршрут или статический ресурс (404).
      */
     @ExceptionHandler({NoHandlerFoundException.class, NoResourceFoundException.class})
