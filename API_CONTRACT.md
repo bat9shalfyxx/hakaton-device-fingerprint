@@ -109,9 +109,12 @@ QR ведёт на: <PUBLIC_BASE_URL или request host>/event/<slug>?source=qr
 ]
 ```
 
+<<<<<<< HEAD
 `public_url` собирается как `<app.public-base-url>/event/<slug>?source=qr`
 (базовый URL — из `app.public-base-url`, по умолчанию `http://localhost:5173`).
 
+=======
+>>>>>>> origin/master
 ### 4.3. POST /api/events/
 Создание нового мероприятия.
 **Request:**
@@ -121,6 +124,7 @@ QR ведёт на: <PUBLIC_BASE_URL или request host>/event/<slug>?source=qr
 
 **Response 201 (Created):**
 ```json
+<<<<<<< HEAD
 {
   "id": 1,
   "name": "День открытых дверей",
@@ -134,6 +138,12 @@ QR ведёт на: <PUBLIC_BASE_URL или request host>/event/<slug>?source=qr
 ```json
 { "status": "error", "errors": { "slug": "Slug already exists" } }
 ```
+=======
+{ "id": 1, "name": "День открытых дверей", "slug": "den-otkrytyh-dverej", "created_at": "..." }
+```
+
+**Правила:** `slug` должен быть уникальным, иначе `400`.
+>>>>>>> origin/master
 
 ## 5. Соответствие frontend-типам
 `client/src/types/fingerprint.type.ts` — зеркало раздела 2.
