@@ -13,3 +13,10 @@
 ## Commands
 - Backend run: `cd apps/server && ./mvnw spring-boot:run`
 - Frontend run: `cd apps/client && pnpm dev`
+
+## Project Structure
+- `apps/client/` — React 19 + Vite + TypeScript + Tailwind.
+- `apps/server/` — Spring Boot 4.2 + SQLite.
+- `API_CONTRACT.md` — единственный источник правды для JSON (обязательно к прочтению).
+- `apps/client/src/types/fingerprint.type.ts` — типы фронтенда (зеркало контракта).
+- `apps/client/src/hooks/useFingerprint.ts` — сбор данных с браузера (если уже есть).

@@ -62,10 +62,55 @@
 QR ведёт на: <PUBLIC_BASE_URL или request host>/event/<slug>?source=qr
 - 404, если Event не найден.
 
-## 4. Соответствие frontend-типам
+## 4. Read-эндпоинты (для Admin-панели)
+## 4.1. GET /api/visits/
+Возвращает список всех посещений. Используется для дашборда.
+
+**Response 200 (OK):**
+```json
+[
+  {
+    "id": 42,
+    "event_slug": "den-otkrytyh-dverej",
+    "event_name": "День открытых дверей",
+    "fingerprint_hash": "a1b2c3...",
+    "raw_data": {
+      "user_agent": "Mozilla/5.0...",
+      "screen_width": 1920,
+      "screen_height": 1080,
+      "device_pixel_ratio": 2.5,
+      "hardware_concurrency": 8,
+      "device_memory": 16,
+      "platform": "Win32",
+      "language": "ru-RU",
+      "timezone": "Asia/Yekaterinburg",
+      "touch_support": true
+    },
+    "created_at": "2026-12-06T18:24:26Z"
+  }
+]
+```
+Примечание: Если визит прямой (event = null), поля event_slug и event_name возвращаются как null.
+
+## 4.2. GET /api/events/
+Возвращает список всех мероприятий. Используется для выпадающего списка при генерации QR-кода.
+**Response 200 (OK):**
+
+```json
+[
+  {
+    "id": 1,
+    "name": "День открытых дверей",
+    "slug": "den-otkrytyh-dverej",
+    "created_at": "2026-12-06T10:00:00Z"
+  }
+]
+```
+
+## 5. Соответствие frontend-типам
 `client/src/types/fingerprint.type.ts` — зеркало раздела 2.
 При изменении контракта правим оба места в одном PR (метка `contract`).
 
-## 5. Контрольный пример (приёмка)
+## 6. Контрольный пример (приёмка)
 4 записи: 2 телефона (QR «День открытых дверей» + «Вебинар»), 2 компьютера («Вебинар» + прямой заход).
 Хеши внутри пары совпадают. 3 записи с Event, 1 — event = null.
