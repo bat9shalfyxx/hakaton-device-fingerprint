@@ -11,3 +11,6 @@ spring:
     hibernate:
       ddl-auto: update
     show-sql: true
+
+app:
+  public-base-url: ${PUBLIC_BASE_URL:http://localhost:5173}
