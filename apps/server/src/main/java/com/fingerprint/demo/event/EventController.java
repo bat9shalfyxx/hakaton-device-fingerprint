@@ -1,5 +1,6 @@
 package com.fingerprint.demo.event;
 
+import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -10,8 +11,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
-
-import java.util.List;
 
 /**
  * Мероприятия: список для админки и создание нового мероприятия.
@@ -43,10 +42,10 @@ public class EventController {
         return eventService.create(request);
     }
 
-    @GetMapping(value = {"/{slug}/qr", "/{slug}/qr/"}, produces = MediaType.IMAGE_PNG_VALUE)
+    @GetMapping(
+            value = {"/{slug}/qr", "/{slug}/qr/"},
+            produces = MediaType.IMAGE_PNG_VALUE)
     public ResponseEntity<byte[]> qr(@PathVariable String slug) {
-        return ResponseEntity.ok()
-                .contentType(MediaType.IMAGE_PNG)
-                .body(eventQrService.generatePng(slug));
+        return ResponseEntity.ok().contentType(MediaType.IMAGE_PNG).body(eventQrService.generatePng(slug));
     }
 }

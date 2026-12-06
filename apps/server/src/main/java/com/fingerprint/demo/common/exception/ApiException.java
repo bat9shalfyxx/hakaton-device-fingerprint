@@ -1,11 +1,10 @@
 package com.fingerprint.demo.common.exception;
 
-import lombok.Getter;
-import org.springframework.http.HttpStatus;
-
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import lombok.Getter;
+import org.springframework.http.HttpStatus;
 
 /**
  * Исключение с HTTP-статусом и набором ошибок по полям.

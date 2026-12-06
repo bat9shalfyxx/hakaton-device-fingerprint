@@ -1,9 +1,8 @@
 package com.fingerprint.demo.visit;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import tools.jackson.databind.JsonNode;
-
 import java.time.Instant;
+import tools.jackson.databind.JsonNode;
 
 /**
  * Визит в ответе {@code GET /api/visits/} (раздел 4.1 API_CONTRACT.md).
@@ -17,5 +16,4 @@ public record VisitDto(
         @JsonProperty("event_name") String eventName,
         @JsonProperty("fingerprint_hash") String fingerprintHash,
         @JsonProperty("raw_data") JsonNode rawData,
-        @JsonProperty("created_at") Instant createdAt) {
-}
+        @JsonProperty("created_at") Instant createdAt) {}

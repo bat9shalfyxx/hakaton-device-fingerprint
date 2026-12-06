@@ -1,6 +1,13 @@
 package com.fingerprint.demo.event;
 
 import com.fingerprint.demo.common.exception.ApiException;
+import java.nio.charset.StandardCharsets;
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -9,14 +16,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.util.UriUtils;
-
-import java.nio.charset.StandardCharsets;
-import java.time.Instant;
-import java.time.LocalDateTime;
-import java.time.ZoneId;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
 
 /**
  * Бизнес-логика мероприятий.
@@ -31,8 +30,7 @@ public class EventService {
     private final EventRepository eventRepository;
     private final String publicBaseUrl;
 
-    public EventService(EventRepository eventRepository,
-                        @Value("${app.public-base-url}") String publicBaseUrl) {
+    public EventService(EventRepository eventRepository, @Value("${app.public-base-url}") String publicBaseUrl) {
         this.eventRepository = eventRepository;
         this.publicBaseUrl = publicBaseUrl == null ? "" : publicBaseUrl.replaceAll("/+$", "");
     }
@@ -47,8 +45,7 @@ public class EventService {
     @Transactional
     public EventDto create(CreateEventRequest request) {
         if (request == null) {
-            throw new ApiException(HttpStatus.BAD_REQUEST,
-                    Map.of("detail", "Request body is required"));
+            throw new ApiException(HttpStatus.BAD_REQUEST, Map.of("detail", "Request body is required"));
         }
 
         String name = normalize(request.name());
@@ -69,10 +66,7 @@ public class EventService {
             throw duplicateSlug();
         }
 
-        Event event = Event.builder()
-                .name(name)
-                .slug(slug)
-                .build();
+        Event event = Event.builder().name(name).slug(slug).build();
 
         try {
             event = eventRepository.saveAndFlush(event);

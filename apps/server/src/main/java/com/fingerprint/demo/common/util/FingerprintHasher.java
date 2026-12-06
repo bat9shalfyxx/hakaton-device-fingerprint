@@ -22,8 +22,7 @@ public final class FingerprintHasher {
     private static final String FIELD_SEPARATOR = "\n";
     private static final String ALGORITHM = "SHA-256";
 
-    private FingerprintHasher() {
-    }
+    private FingerprintHasher() {}
 
     /**
      * Вычисляет SHA-256 (hex) из 6 полей слепка.
@@ -36,13 +35,15 @@ public final class FingerprintHasher {
      * @param deviceMemory        объём памяти в ГБ; может быть {@code null}
      * @return 64-символьная hex-строка SHA-256
      */
-    public static String calculateHash(String platform,
-                                       Number screenWidth,
-                                       Number screenHeight,
-                                       Number devicePixelRatio,
-                                       Number hardwareConcurrency,
-                                       Number deviceMemory) {
-        String payload = String.join(FIELD_SEPARATOR,
+    public static String calculateHash(
+            String platform,
+            Number screenWidth,
+            Number screenHeight,
+            Number devicePixelRatio,
+            Number hardwareConcurrency,
+            Number deviceMemory) {
+        String payload = String.join(
+                FIELD_SEPARATOR,
                 serialize(platform),
                 serialize(screenWidth),
                 serialize(screenHeight),
