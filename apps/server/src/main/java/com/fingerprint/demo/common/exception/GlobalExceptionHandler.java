@@ -9,6 +9,7 @@ import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.BindException;
 import org.springframework.validation.FieldError;
 import org.springframework.validation.ObjectError;
+import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -119,8 +120,31 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(Exception.class)
     public ResponseEntity<Map<String, Object>> handleUnexpectedException(Exception ex) {
+        if (ex instanceof ErrorResponse errorResponse) {
+            HttpStatus status = HttpStatus.resolve(errorResponse.getStatusCode().value());
+            if (status == null) {
+                status = HttpStatus.INTERNAL_SERVER_ERROR;
+            }
+            if (status.is5xxServerError()) {
+                log.error("Request failed with status {}", status.value(), ex);
+            } else {
+                log.warn("Request rejected with status {}: {}", status.value(), ex.getMessage());
+            }
+            return ResponseEntity.status(status)
+                    .headers(errorResponse.getHeaders())
+                    .body(Map.of("status", "error", "errors", Map.of("detail", frameworkErrorDetail(status))));
+        }
         log.error("Unhandled exception", ex);
         return error(HttpStatus.INTERNAL_SERVER_ERROR, Map.of("detail", "Internal error"));
+    }
+
+    private static String frameworkErrorDetail(HttpStatus status) {
+        return switch (status) {
+            case METHOD_NOT_ALLOWED -> "Method not allowed";
+            case UNSUPPORTED_MEDIA_TYPE -> "Unsupported media type";
+            case NOT_ACCEPTABLE -> "Not acceptable";
+            default -> status.is5xxServerError() ? "Internal error" : "Bad request";
+        };
     }
 
     private static ResponseEntity<Map<String, Object>> error(HttpStatus status, Map<String, String> errors) {
