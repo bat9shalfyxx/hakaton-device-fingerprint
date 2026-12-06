@@ -9,7 +9,7 @@
 *.ico binary
 *.jar binary
 *.zip binary
-*.gz binaсry
+*.gz binary
 *.woff binary
 *.woff2 binary
 
