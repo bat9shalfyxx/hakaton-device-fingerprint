@@ -149,3 +149,17 @@ QR кодирует `public_url` мероприятия: `<app.public-base-url>/
 ## 6. Контрольный пример (приёмка)
 4 записи: 2 телефона (QR «День открытых дверей» + «Вебинар»), 2 компьютера («Вебинар» + прямой заход).
 Хеши внутри пары совпадают. 3 записи с Event, 1 — event = null.
+
+## 7. Общие ошибки (любой эндпоинт)
+Тело всегда `{ "status": "error", "errors": { "detail": "<message>" } }`.
+
+| HTTP | detail | Когда |
+|---|---|---|
+| 400 | Malformed JSON request | тело не JSON или не соответствует ожидаемой структуре |
+| 400 | Request body is required | у `POST /api/visits/` пустое тело |
+| 404 | Not found | неизвестный маршрут |
+| 405 | Method not allowed | метод не поддерживается; заголовок `Allow` |
+| 415 | Unsupported media type | `Content-Type` не `application/json`; заголовок `Accept` |
+| 500 | Internal error | непредвиденная ошибка |
+
+Ошибки полей (раздел 2) остаются 400 с именем поля в `errors`.
