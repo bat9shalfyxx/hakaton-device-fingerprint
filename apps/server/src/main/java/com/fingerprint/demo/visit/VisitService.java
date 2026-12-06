@@ -1,7 +1,6 @@
 package com.fingerprint.demo.visit;
 
 import com.fingerprint.demo.event.Event;
-import com.fingerprint.demo.event.EventService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,14 +25,11 @@ import java.util.List;
 public class VisitService {
 
     private final VisitRepository visitRepository;
-    private final EventService eventService;
     private final ObjectMapper objectMapper;
 
     public VisitService(VisitRepository visitRepository,
-                        EventService eventService,
                         ObjectMapper objectMapper) {
         this.visitRepository = visitRepository;
-        this.eventService = eventService;
         this.objectMapper = objectMapper;
     }
 
@@ -53,7 +49,6 @@ public class VisitService {
                 visit.getId(),
                 eventSlug,
                 eventName,
-                eventSlug != null ? eventService.buildPublicUrl(eventSlug) : null,
                 visit.getFingerprintHash(),
                 parseRawData(visit.getRawData()),
                 toInstant(visit.getCreatedAt()));
