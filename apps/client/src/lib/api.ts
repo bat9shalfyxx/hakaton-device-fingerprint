@@ -10,6 +10,19 @@ export function apiUrl(path: string): string {
 	return `${API_BASE}${path}`;
 }
 
+/** Человекочитаемое сообщение из ошибки любого происхождения. */
+export function getApiErrorMessage(cause: unknown): string {
+	if (cause instanceof ApiError) {
+		return cause.message;
+	}
+
+	if (cause instanceof Error) {
+		return cause.message;
+	}
+
+	return "Неизвестная ошибка";
+}
+
 /**
  * Ошибка обращения к API: HTTP-статус и разобранные `errors` из контракта.
  * `status = 0` означает, что запрос не дошёл до сервера.
