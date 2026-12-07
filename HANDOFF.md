@@ -192,6 +192,7 @@ Event и переход по QR (Этап 6):
 |---|---|---|
 | `GET` | `/api/events/` | Готово: список мероприятий с `public_url` |
 | `POST` | `/api/events/` | Готово: создание мероприятия, 201/400 |
+| `DELETE` | `/api/events/{id}` | Готово: удаление мероприятия, 204; визиты остаются с `event_slug = null` |
 | `GET` | `/api/events/{slug}/qr/` | Готово: PNG с QR |
 | `GET` | `/api/visits/` | Готово: список визитов для админки |
 | `POST` | `/api/visits/` | Готово: создание визита, 201/400, тесты |
@@ -451,7 +452,9 @@ Backend полностью готов, поэтому дальше: Admin (Эт�
 
 ### Тесты
 
-Фронтендового test-runner'а нет. Проверка сейчас: `pnpm lint`, `pnpm build`, ручные сценарии в браузере. Если добавлять тесты — отдельной задачей, не в Этапе 1.
+- Frontend: своего test-runner'а нет. Проверка — `pnpm lint`, `pnpm build`, ручные сценарии в браузере.
+- Backend: `cd apps/server && ./mvnw test` — 22 теста (`EventControllerTest`, `VisitControllerTest`, `ErrorHandlingTest`, `FingerprintHasherTest`, smoke-тест контекста).
+- `DELETE /api/events/{id}` покрыт тестами: 204 + отвязка визитов, 404 для неизвестного id.
 
 ## 9. Правила работы
 

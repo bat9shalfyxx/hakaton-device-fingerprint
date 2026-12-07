@@ -15,4 +15,10 @@ public interface VisitRepository extends JpaRepository<Visit, Long> {
      */
     @EntityGraph(attributePaths = "event")
     List<Visit> findAllByOrderByCreatedAtDesc();
+
+    /**
+     * Все визиты, привязанные к мероприятию. Нужно при удалении мероприятия:
+     * визиты не удаляем, а отвязываем, чтобы сохранить историю посещений.
+     */
+    List<Visit> findByEventId(Long eventId);
 }
