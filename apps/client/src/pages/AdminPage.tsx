@@ -1,5 +1,6 @@
 import { CircleAlert } from "lucide-react";
 import { useMemo, useState } from "react";
+import QrSection from "../components/admin/QrSection.tsx";
 import StatsCards from "../components/admin/StatsCards.tsx";
 import VisitsTable from "../components/admin/VisitsTable.tsx";
 import VisitsToolbar, {
@@ -32,7 +33,12 @@ export default function AdminPage() {
 		error: visitsError,
 		refresh: refreshVisits,
 	} = useVisits();
-	const { events, error: eventsError, refresh: refreshEvents } = useEvents();
+	const {
+		events,
+		isLoading: isEventsLoading,
+		error: eventsError,
+		refresh: refreshEvents,
+	} = useEvents();
 
 	const [search, setSearch] = useState("");
 	const [eventFilter, setEventFilter] = useState<string>(ALL_EVENTS);
@@ -101,6 +107,15 @@ export default function AdminPage() {
 				<StatsCards
 					visits={allVisits}
 					isLoading={visits === null && isVisitsLoading}
+				/>
+			</div>
+
+			<div className="mt-6">
+				<QrSection
+					events={events}
+					isLoading={isEventsLoading}
+					error={eventsError}
+					onRetry={refreshEvents}
 				/>
 			</div>
 
