@@ -122,7 +122,7 @@
 | `src/types/event.type.ts` | `EventDto`, `CreateEventRequest` — разделы 4.2/4.3 |
 | `src/types/visit.type.ts` | `VisitDto`, `VisitRawData` — раздел 4.1 |
 | `src/types/api.type.ts` | `ApiErrors`, `ApiErrorBody` — общий формат ошибок, раздел 7 |
-| `src/lib/api.ts` | `apiUrl`, `ApiError`, `getEvents`, `createEvent`, `getVisits`, `createVisit` |
+| `src/lib/api.ts` | `apiUrl`, `ApiError`, `getEvents`, `createEvent`, `deleteEvent`, `getVisits`, `createVisit` |
 | `src/lib/fingerprint.ts` | `collectFingerprintData()` — 10 полей, без хеша, `null` вместо `undefined` |
 | `src/hooks/useFingerprint.ts` | `useFingerprint()` — сбор при монтировании |
 | `src/lib/format.ts` | `formatDateTime`, `formatHash` |
@@ -145,7 +145,8 @@ QR-панель (Этап 4):
 
 | Файл | Состояние |
 |---|---|
-| `src/components/admin/QrSection.tsx` | Блок QR: локальный выбор мероприятия, состояние QR, заглушки при отсутствии данных |
+| `src/components/admin/QrSection.tsx` | Блок QR: выбор мероприятия, создание («Добавить») и удаление (корзина + `window.confirm`), состояние QR, заглушки |
+| `src/components/admin/CreateEventModal.tsx` | Модалка создания: `name` + `slug`, ошибки 400 под полями («Этот слаг уже занят»), Esc/оверлей закрывают |
 | `src/components/admin/EventPicker.tsx` | `<select>` с названием и slug мероприятия |
 | `src/components/admin/QrImage.tsx` | `<img src=getEventQrUrl(slug)>`, статусы loading/loaded/error, «QR недоступен» при 404 |
 | `src/components/admin/QrActions.tsx` | «Скачать PNG» (`download`) и «Открыть в новой вкладке» (`target=_blank`), показ `public_url` |
