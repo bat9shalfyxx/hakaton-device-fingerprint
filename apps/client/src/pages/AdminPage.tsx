@@ -123,7 +123,7 @@ export default function AdminPage() {
 					events={events}
 					isLoading={isEventsLoading}
 					error={eventsError}
-					onRetry={refreshEvents}
+					onRefresh={refreshEvents}
 				/>
 			</div>
 

@@ -104,6 +104,14 @@ export function createEvent(payload: CreateEventRequest): Promise<EventDto> {
 	return postJson<EventDto>("/events/", payload);
 }
 
+/**
+ * DELETE /api/events/{id} — удаление мероприятия (раздел 4.4).
+ * Визиты не удаляются: backend отвязывает их, они становятся прямыми заходами.
+ */
+export function deleteEvent(id: number): Promise<void> {
+	return request<void>(`/events/${id}`, { method: "DELETE" });
+}
+
 /** GET /api/visits/ — список визитов для админки (раздел 4.1). */
 export function getVisits(): Promise<VisitDto[]> {
 	return request<VisitDto[]>("/visits/");
