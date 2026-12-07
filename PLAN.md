@@ -58,7 +58,7 @@ hakaton-device-fingerprint/
 ├── .github/workflows/
 │   ├── backend.yml              # CI для Java
 │   └── frontend.yml             # CI для React
-├── .husky/pre-commit            # Husky → lint-staged (client) + Spotless (server)
+├── .husky/pre-commit            # Husky → lint-staged (client)
 ├── apps/
 │   ├── client/                  # React + TS + Vite + Tailwind
 │   │   ├── src/
@@ -73,7 +73,7 @@ hakaton-device-fingerprint/
 │   └── server/                  # Java Spring Boot
 │       ├── src/
 │       │   ├── main/
-│       │   │   ├── java/com/fingerprint/demo/  # ← исправлено
+│       │   │   ├── java/com/fingerprint/demo/
 │       │   │   │   ├── TrackerApplication.java
 │       │   │   │   ├── config/              # SQLite, CORS
 │       │   │   │   ├── common/
@@ -91,7 +91,7 @@ hakaton-device-fingerprint/
 │       │   │   │       ├── VisitService.java
 │       │   │   │       └── VisitController.java
 │       │   │   └── resources/
-│       │   │       └── application.properties   # (или .yaml — выберите одно)
+│       │   │       └── application.yaml
 │       │   └── test/                          # H2 in-memory
 │       ├── pom.xml
 │       └── mvnw
@@ -99,8 +99,9 @@ hakaton-device-fingerprint/
 ├── package.json                 # корневой (husky, lint-staged)
 ├── .gitattributes
 ├── AGENTS.md
-├── .env.example                 # ←  (пример переменных окружения)
-├── .pre-commit-config.yaml      # (опционально) Spotless для Java
+├── HANDOFF.md                   # Статус передачи задач между сессиями
+├── PROGRESS.md                  # (опционально) лог прогресса
+├── .env.example                 # Пример переменных окружения
 ├── CONTRIBUTING.md
 ├── API_CONTRACT.md
 └── README.md

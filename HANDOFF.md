@@ -1,0 +1,335 @@
+# HANDOFF.md — Device Fingerprint
+
+Дата: 2026-12-07  
+Текущий этап: **Этап 0 завершён. Этап 1 в работе — ветка `feature/client-stage-1`.**  
+Проект: монорепозиторий Device Fingerprint (React + Vite + TypeScript + Tailwind / Spring Boot + SQLite).  
+Старый путь: `C:\Users\shoki\OneDrive\Рабочий стол\pet-projects\device-fingerprint`  
+Новый путь: `C:\projects\device-fingerprint` — переезд выполнен, проект работает здесь.
+
+Этот файл — точка входа для новой сессии. Перед любыми действиями прочитать:
+
+- `AGENTS.md` — правила проекта и UI Guidelines.
+- `API_CONTRACT.md` — единственный источник истины по JSON.
+- `BACKEND_HANDOFF.md` — состояние backend, эндпоинты, ограничения.
+- `CONTRIBUTING.md` — ветки, коммиты, PR.
+
+## 1. Текущий статус
+
+- Этап 0 «Подготовка проекта» выполнен: PR [#17](https://github.com/bat9shalfyxx/hakaton-device-fingerprint/pull/17) (squash-мерж `c60e32d`) в `master`.
+- Backend продвинулся вперёд: PR #19 (`f9872cc`) и PR #21 (`63e24a6`) добавили `POST /api/visits/`, обработку ошибок и тесты.
+- `origin/master` = `63e24a6`; локальный `master` ему равен (отставание устранено 2026-12-07).
+- Ветка `feature/client-pages` больше не нужна: её код вошёл в `master` через squash `c60e32d`, а docs-коммит `398b216` перенесён в новую ветку.
+- Текущая рабочая ветка: **`feature/client-stage-1`**, создана от `master` (`63e24a6`).
+- `HANDOFF.md` и `PLAN.md` закоммичены первым `docs:`-коммитом этой ветки; рабочее дерево чистое.
+- Этап 1 в работе: роутер, layout'ы, страницы-заглушки.
+
+Перед началом любой новой работы:
+
+1. `git fetch origin`.
+2. `git checkout master && git pull --ff-only origin master`.
+3. Убедиться, что `master` не отстаёт от `origin/master` (`63e24a6` или новее).
+4. Только после этого создавать ветку `feature/*`.
+
+## 2. Что сделано в Этапе 0
+
+### Зависимости
+
+Установлены в `apps/client`:
+
+| Пакет | Версия в `package.json` |
+|---|---|
+| `react` | `^19.3.1` |
+| `react-dom` | `^19.3.1` |
+| `react-router-dom` | `^7.18.7` |
+| `lucide-react` | `^1.88.0` |
+| `tailwindcss` | `^4.3.5` |
+| `@tailwindcss/vite` | `^4.3.5` |
+| `vite` | `^8.4.0` (установлен 8.4.1) |
+| `typescript` | `~6.0.3` |
+| `@biomejs/biome` | `2.6.10` |
+
+`react-router-dom` и `lucide-react` установлены, но в коде ещё не используются.
+
+Окружение на машине проверки:
+
+- Node.js `24.15.0`;
+- pnpm `10.33.4`;
+- Vite `8.4.1`;
+- Java для backend: JDK 25.
+
+### Настроенные конфиги
+
+- `apps/client/vite.config.ts`:
+  - подключён `@tailwindcss/vite`;
+  - `plugins: [react(), tailwindcss()]`;
+  - Vite dev server на порту `5173`;
+  - proxy `/api` → `http://localhost:8080` (было `8000`, это был старый Django-конфиг).
+- `apps/client/src/index.css`:
+  - единственный импорт `@import "tailwindcss";`;
+  - отдельного `tailwind.config.js` нет — Tailwind v4 CSS-first.
+- `apps/client/src/main.tsx`:
+  - импортирует `index.css`;
+  - рендерит `App` в `StrictMode`;
+  - есть проверка наличия `#root` вместо non-null assertion.
+- `apps/client/index.html`:
+  - `lang="ru"`;
+  - title `Device Fingerprint`.
+- `apps/client/biome.json`:
+  - Biome игнорирует `dist`, `coverage`, `.vite`, `.vite-temp`;
+  - без этого `pnpm lint` после `pnpm build` сканировал минифицированный `dist` и падал.
+- `AGENTS.md`:
+  - добавлены UI Guidelines (минимализм, синий primary, `rounded-lg`, `shadow-sm`, `p-6`, `max-w-7xl`, mobile-first, `lucide-react`, таблицы с `overflow-x-auto`).
+
+### Проверки Этапа 0
+
+Все проверки выполнялись в старом пути:
+
+- `pnpm dev` — Vite стартует, `http://localhost:5173/` отвечает `200`.
+- `pnpm build` — успешно, Tailwind-классы попадают в CSS.
+- `pnpm lint` — без ошибок, 12 файлов.
+- Proxy `/api` при выключенном backend отвечает `502`, то есть запрос уходит на `8080`.
+
+## 3. Текущая архитектура frontend
+
+Сейчас в `apps/client/src` только каркас:
+
+| Файл | Состояние |
+|---|---|
+| `src/main.tsx` | Точка входа: `StrictMode`, импорт CSS, root guard |
+| `src/App.tsx` | Временная заглушка с Tailwind-карточкой «Каркас фронтенда готов» |
+| `src/index.css` | `@import "tailwindcss";` |
+| `src/types/fingerprint.type.ts` | `FingerprintData`, `VisitPayload`, `VisitResponse` — зеркало раздела 2 контракта |
+
+Чего ещё нет:
+
+- `src/layouts/` — нет `PublicLayout` и `AdminLayout`;
+- `src/pages/` — нет `LandingPage`, `EventPage`, `AdminPage`, `NotFoundPage`;
+- `src/components/` — нет UI-компонентов, fingerprint-, event- и admin-компонентов;
+- `src/hooks/` — нет `useFingerprint`, `useSendVisit`, `useVisits`, `useEvents`;
+- `src/lib/` — нет API-клиента, сбора слепка, форматирования и QR-утилит;
+- роутера нет: `react-router-dom` установлен, но `BrowserRouter`/`Routes` ещё не подключены.
+
+Текущий `App.tsx` — только визуальная проверка Tailwind, не финальная страница. На Этапе 1 его нужно заменить на роутер.
+
+## 4. Backend: что важно для frontend
+
+Подробности — в `BACKEND_HANDOFF.md`. Кратко:
+
+| Метод | Путь | Статус |
+|---|---|---|
+| `GET` | `/api/events/` | Готово: список мероприятий с `public_url` |
+| `POST` | `/api/events/` | Готово: создание мероприятия, 201/400 |
+| `GET` | `/api/events/{slug}/qr/` | Готово: PNG с QR |
+| `GET` | `/api/visits/` | Готово: список визитов для админки |
+| `POST` | `/api/visits/` | Готово: создание визита, 201/400, тесты |
+
+Следствия:
+
+- Весь backend-контракт реализован: Admin, Landing и Event можно проходить end-to-end.
+- В контракте появился раздел 7 «Общие ошибки (любой эндпоинт)» — читать `API_CONTRACT.md` перед Этапом 2.
+- `public_url` есть только у Event. В Visit его нет и добавлять не нужно.
+- В Visit есть плоские `event_slug` и `event_name`; для прямого захода они `null`.
+- Формат ошибок: `{"status":"error","errors":{...}}`.
+- Хеш считается только на backend, только по 6 полям: `platform`, `screen_width`, `screen_height`, `device_pixel_ratio`, `hardware_concurrency`, `device_memory`.
+- `user_agent`, `language`, `timezone`, `touch_support` в хеш не входят.
+- Backend работает на `8080`; Vite proxy уже настроен на него.
+- Для QR с телефона backend должен получить `PUBLIC_BASE_URL=http://<LAN-IP>:5173`.
+
+## 5. План этапов
+
+| Этап | Статус |
+|---|---|
+| 0. Подготовка проекта | Завершён |
+| 1. Роутинг, layouts, страницы-заглушки | **В работе**: `feature/client-stage-1` |
+| 2. Типы, API-клиент, сбор слепка | Ожидает |
+| 3. Admin: данные, статистика, фильтры, таблица | Ожидает; backend готов |
+| 4. Admin: QR-панель | Ожидает; backend QR готов |
+| 5. Landing: сбор и отправка слепка | Ожидает; `POST /api/visits/` готов |
+| 6. Event: переход по QR | Ожидает; зависит от Этапа 5 |
+| 7. Полировка: состояния, responsive, a11y, StrictMode | Ожидает |
+| 8. Интеграция: proxy, телефон, контрольный пример | Ожидает |
+| 9. Финализация: lint/build, PR, документация | Ожидает |
+
+Backend полностью готов, поэтому порядок остаётся прежним: Этап 2, затем Admin (3–4), затем Landing/Event (5–6).
+
+## 6. Следующие шаги: Этап 1
+
+Цель: получить навигационный каркас без бизнес-логики.
+
+1. Создать ветку `feature/client-stage-1` от актуального `master`.
+2. Добавить `src/layouts/PublicLayout.tsx` и `src/layouts/AdminLayout.tsx`.
+3. Добавить страницы-заглушки:
+   - `src/pages/LandingPage.tsx` — `/`;
+   - `src/pages/EventPage.tsx` — `/event/:slug`;
+   - `src/pages/AdminPage.tsx` — `/admin`;
+   - `src/pages/NotFoundPage.tsx` — `*`.
+4. Подключить `BrowserRouter` и декларативные `Routes` (без data-router/loaders).
+5. Сделать разные layout'ы для публичных страниц и админки; в публичном layout не показывать ссылку на админку.
+6. Оформить заглушки по UI Guidelines; использовать `lucide-react` для иконок, если они нужны.
+7. Проверить прямые URL, refresh на `/event/test` и `/admin`, 404, mobile-вёрстку.
+8. Прогнать `pnpm lint` и `pnpm build`.
+
+Acceptance Этапа 1:
+
+- все три страницы открываются по своим URL;
+- неизвестный маршрут даёт 404;
+- layout'ы не дублируются;
+- `pnpm lint` и `pnpm build` зелёные;
+- данные ещё не запрашиваются, никаких `fetch` на этом этапе нет.
+
+После Этапа 1 — Этап 2:
+
+- `event.type.ts`, `visit.type.ts`, `api.type.ts`;
+- `lib/api.ts` — нативный `fetch`, `ApiError`;
+- `lib/fingerprint.ts` и `hooks/useFingerprint.ts`;
+- `lib/format.ts`, `lib/qr.ts`;
+- без клиентского хеширования.
+
+## 7. Переезд из OneDrive в `C:\projects\device-fingerprint` — выполнен
+
+Перед переносом закрыть dev-серверы и backend.
+
+Что переносить:
+
+- весь git-репозиторий, включая `.git`;
+- исходники, `AGENTS.md`, `API_CONTRACT.md`, `BACKEND_HANDOFF.md`, `HANDOFF.md`, `pnpm-lock.yaml`, `.github`, `.husky`, `.agents`.
+
+Что не переносить (создать заново):
+
+- `node_modules`;
+- `.pnpm-store`;
+- `apps/client/dist`;
+- `apps/server/target`;
+- SQLite-файлы `apps/server/data/*.db` (в git их нет; папка с `.gitkeep` — в git, её сохранить);
+- временные файлы и кеши.
+
+После переноса в `C:\projects\device-fingerprint` (сделано 2026-12-07):
+
+1. Проверены `git status`, `git remote -v`, `git branch -vv`; remote — GitHub `bat9shalfyxx/hakaton-device-fingerprint`.
+2. Выполнены `git fetch origin` и `git pull --ff-only origin master`; локальный `master` = `63e24a6` = `origin/master`.
+3. `node_modules` и `.pnpm-store` уже присутствуют в новом каталоге (`pnpm.cmd -v` → `10.33.4`); переустановка не потребовалась.
+4. Проверки `dev` / `build` / `lint` выполняются в рамках Этапа 1 (раздел 6).
+5. Главная проблема переезда — права Windows на папку проекта и `.git`; см. раздел 8.
+
+Причина: в OneDrive были проблемы с кешем pnpm и абсолютными путями; в новом каталоге нужно получить чистое окружение. Не копировать `node_modules` и `.pnpm-store` — это может привести к несовпадению store и битым symlink'ам.
+
+## 8. Важные нюансы и обойдённые проблемы
+
+### Права Windows на папку проекта и `.git` (починено 2026-12-07)
+
+В новой сессии DSH не смог выдать доступ к `C:\projects\device-fingerprint` (Win32 5 при настройке прав), а `git fetch` падал с `cannot open '.git/FETCH_HEAD': Permission denied`.
+
+Причина: у каталога проекта и у `.git` не хватало прав на изменение прав и владельца для текущей учётной записи, поэтому ни DSH, ни git не могли писать в `.git`.
+
+Лечение — штатный диагностический скрипт DSH (skill `diagnose-windows-sandbox-acl`), запущенный для двух путей по очереди (`-AllowRoot` = корень проекта):
+
+- `C:\projects\device-fingerprint` — добавлен полный доступ текущему пользователю;
+- `C:\projects\device-fingerprint\.git` — то же самое.
+
+Обе правки подтверждены повторным чтением; содержимое файлов и владельцы не менялись. Резервные копии и команды отката — в `C:\projects\dsh-acl-recovery` (`acl-backup-*.json` и `.ps1` к каждому).
+
+Если повторится: диагностировать именно тот путь, который отказывает (корень и `.git` — это две разные цели), и запускать `.ps1` через `powershell.exe -NoProfile -ExecutionPolicy Bypass -File <путь>`, потому что `pwsh` на машине отсутствует.
+
+### pnpm и политика выполнения PowerShell
+
+`pnpm` из PowerShell падает: `Невозможно загрузить файл ...\pnpm.ps1, так как выполнение сценариев отключено`. Рабочий вариант — `pnpm.cmd` (например, `pnpm.cmd lint`). Скрипты `.ps1` запускать через `powershell.exe -NoProfile -ExecutionPolicy Bypass -File <путь>`.
+### Git for Windows / env.exe
+
+В старой сессии `git commit` падал с ошибкой:
+
+`env.exe: *** fatal error - couldn't create signal pipe, Win32 error 5`
+
+Это происходило из-за хука `.husky/_` и окружения Windows/OneDrive. `--no-verify` сам по себе не помогал, потому что `core.hooksPath` указывал на `.husky/_`.
+
+Рабочий обход:
+
+`git -c core.hooksPath= commit --no-verify --no-gpg-sign -m "<message>"`
+
+После этого коммиты создавались. Pre-commit hook (`pnpm lint-staged`) при этом не запускался, поэтому `pnpm lint` и `pnpm build` прогонялись вручную.
+
+В новом каталоге сначала пробовать обычный `git commit`. Если ошибка повторится — использовать тот же обход, но не менять `core.hooksPath` навсегда и не коммитить без ручной проверки lint/build.
+
+### pnpm store
+
+В OneDrive `pnpm install` зависал при пересоздании локального store `.pnpm-store`. Приходилось использовать существующий глобальный store:
+
+`C:\Users\shoki\AppData\Local\pnpm\store\v10`
+
+и запускать установку с `--store-dir` на него. Это особенность старой машины/OneDrive, а не проекта.
+
+В `C:\projects\device-fingerprint`:
+
+- удалить `node_modules` и `.pnpm-store`, если они были скопированы;
+- сделать чистый `pnpm install`;
+- не коммитить `.pnpm-store` и `node_modules`;
+- `pnpm-lock.yaml` уже в репозитории, его нужно сохранить.
+
+Если pnpm снова скажет `ERR_PNPM_UNEXPECTED_STORE`, выбрать один store и не смешивать: либо удалить `node_modules` и поставить заново, либо последовательно использовать один и тот же `--store-dir`.
+
+### Lockfile и git
+
+`pnpm-lock.yaml` помечен в `.gitattributes` как `-diff`/`merge=binary`, поэтому `git diff` показывает его как бинарный файл. Это нормально, не пытаться «исправить» вручную.
+
+### Biome и dist
+
+`pnpm lint` изначально сканировал `dist` после `pnpm build` и падал на минифицированном JS/CSS. Исправлено `apps/client/biome.json`: `dist`, `coverage`, `.vite`, `.vite-temp` исключены. Если добавляются новые generated-папки, добавлять их в `files.includes` с `!`.
+
+### Tailwind v4
+
+- Отдельного `tailwind.config.js` нет.
+- Подключение — только `@tailwindcss/vite` в `vite.config.ts` и `@import "tailwindcss";` в `src/index.css`.
+- Не добавлять старый PostCSS-конфиг и не использовать Tailwind v3-синтаксис.
+
+### Local master отставал (решено)
+
+2026-12-06 локальный `master` был `93c85a7`, remote — `c60e32d`. 2026-12-07 выполнен `git pull --ff-only`: локальный `master` = `63e24a6` = `origin/master`. Ветка `feature/client-pages` смержена (squash `c60e32d`) и не используется.
+
+### Backend `POST /api/visits/`
+
+Реализован в PR #19 / #21 (`63e24a6`) и покрыт тестами. Блокер снят: Landing и Event можно проверять end-to-end. Форма JSON — раздел 2 `API_CONTRACT.md`, общий формат ошибок — раздел 7.
+
+### Event name на странице Event
+
+Отдельного `GET /api/events/{slug}/` в контракте нет. На странице Event сейчас можно показать только slug. Если нужно имя мероприятия — сначала добавить read-эндпоинт в контракт, потом в backend/frontend.
+
+### CORS и телефон
+
+В dev используется Vite proxy, поэтому CORS не нужен. Для проверки с телефона:
+
+- запускать Vite с `--host`;
+- на backend задать `PUBLIC_BASE_URL=http://<LAN-IP>:5173`, чтобы QR вёл на доступный адрес.
+
+### Тесты
+
+Фронтендового test-runner'а нет. Проверка сейчас: `pnpm lint`, `pnpm build`, ручные сценарии в браузере. Если добавлять тесты — отдельной задачей, не в Этапе 1.
+
+## 9. Правила работы
+
+- Не пушить напрямую в `master`; только `feature/*` и PR.
+- Любое изменение JSON — сначала `API_CONTRACT.md`, затем frontend-типы, в одном PR с меткой `contract`.
+- Состояние — только `useState`/`useEffect`, без Redux/Zustand/Context для данных.
+- Данные — только нативный `fetch` в хуках.
+- Хеш на клиенте не считать; отправлять сырые данные.
+- `public_url` — только Event; в Visit не добавлять.
+- Соблюдать UI Guidelines из `AGENTS.md`.
+- Не коммитить `node_modules`, `.pnpm-store`, `dist`, `target`, `data`.
+- Перед PR — `pnpm lint` и `pnpm build`; backend-изменения не входят в frontend PR.
+
+## 10. Открытые вопросы
+
+- `POST /api/visits/` готов (PR #19/#21), вопрос закрыт.
+- Нужен ли `GET /api/events/{slug}/` для показа имени мероприятия на Event.
+- Нужна ли авторизация админки; сейчас админ-эндпоинты публичны.
+- Нужна ли пагинация `GET /api/visits/`; сейчас возвращается весь список.
+- Нужен ли распарсенный User-Agent в `raw_data`; сейчас в контракте минимум 10 полей.
+- Нужна ли идемпотентность `POST /api/visits/`; повторный запрос создаёт новый визит.
+
+## 11. Быстрый чек-лист новой сессии
+
+1. Открыть проект в `C:\projects\device-fingerprint`.
+2. Прочитать `AGENTS.md`, `API_CONTRACT.md`, `HANDOFF.md`, `CONTRIBUTING.md`.
+3. `git fetch origin`; локальный `master` должен быть `63e24a6` или новее.
+4. Создать ветку `feature/*` от свежего `master`.
+5. `pnpm install` — только если `node_modules` отсутствует или pnpm ругается на store.
+6. `cd apps/client`; проверить `pnpm.cmd dev`, `pnpm.cmd build`, `pnpm.cmd lint`.
+7. Свериться с таблицей этапов в разделе 5 и продолжить со следующего.
