@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ApiError, createVisit, getApiErrorMessage } from "../lib/api.ts";
 import type {
 	FingerprintData,
+	VisitPayload,
 	VisitResponse,
 } from "../types/fingerprint.type.ts";
 
@@ -14,6 +15,7 @@ const RETRY_DELAY_MS = 600;
 interface SendProblem {
 	message: string;
 	retryable: boolean;
+	eventNotFound: boolean;
 }
 
 export interface UseSendVisitResult {
@@ -21,7 +23,10 @@ export interface UseSendVisitResult {
 	visitId: number | null;
 	fingerprintHash: string | null;
 	error: string | null;
+	/** Retry доступен только для сети и 5xx. */
 	canRetry: boolean;
+	/** Мероприятие не существует — терминальная ошибка, повтор не поможет. */
+	eventNotFound: boolean;
 	retry: () => void;
 }
 
@@ -34,21 +39,45 @@ function isRetryable(cause: unknown): boolean {
 	return true;
 }
 
+/** 404 или 400 с ошибкой поля `event_slug` — мероприятия нет. */
+function isEventNotFound(cause: unknown): boolean {
+	if (!(cause instanceof ApiError)) {
+		return false;
+	}
+
+	if (cause.status === 404) {
+		return true;
+	}
+
+	return cause.status === 400 && "event_slug" in cause.errors;
+}
+
+/** `event_slug` уходит только если он реально есть: иначе это прямой заход. */
+function buildPayload(
+	fingerprint: FingerprintData,
+	eventSlug: string | null,
+): VisitPayload {
+	const normalized = eventSlug?.trim() ?? "";
+
+	if (normalized.length === 0) {
+		return { fingerprint_data: fingerprint };
+	}
+
+	return { event_slug: normalized, fingerprint_data: fingerprint };
+}
+
 function delay(ms: number): Promise<void> {
 	return new Promise((resolve) => {
 		setTimeout(resolve, ms);
 	});
 }
 
-async function sendWithRetry(
-	fingerprint: FingerprintData,
-): Promise<VisitResponse> {
+async function sendWithRetry(payload: VisitPayload): Promise<VisitResponse> {
 	let lastError: unknown = null;
 
 	for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
 		try {
-			// event_slug не передаём: Landing — это прямой заход.
-			return await createVisit({ fingerprint_data: fingerprint });
+			return await createVisit(payload);
 		} catch (cause) {
 			lastError = cause;
 
@@ -66,12 +95,16 @@ async function sendWithRetry(
 /**
  * Отправляет слепок один раз, как только браузерные данные собраны.
  *
+ * `eventSlug` необязателен: с ним визит привязывается к мероприятию,
+ * без него — прямой заход.
+ *
  * Дедупликация в StrictMode: промис запроса лежит в `useRef`, а refs
  * переживают повторное монтирование эффектов. Второй запуск эффекта
  * подхватывает тот же промис, поэтому второго POST не будет.
  */
 export function useSendVisit(
 	fingerprint: FingerprintData | null,
+	eventSlug: string | null = null,
 ): UseSendVisitResult {
 	const [status, setStatus] = useState<SendVisitStatus>("idle");
 	const [response, setResponse] = useState<VisitResponse | null>(null);
@@ -79,7 +112,7 @@ export function useSendVisit(
 
 	const requestRef = useRef<Promise<VisitResponse> | null>(null);
 	const mountedRef = useRef(false);
-	const fingerprintRef = useRef<FingerprintData | null>(null);
+	const payloadRef = useRef<VisitPayload | null>(null);
 
 	useEffect(() => {
 		mountedRef.current = true;
@@ -89,7 +122,7 @@ export function useSendVisit(
 		};
 	}, []);
 
-	const send = useCallback((payload: FingerprintData) => {
+	const send = useCallback((payload: VisitPayload) => {
 		setStatus("sending");
 		setProblem(null);
 
@@ -113,21 +146,24 @@ export function useSendVisit(
 				setProblem({
 					message: getApiErrorMessage(cause),
 					retryable: isRetryable(cause),
+					eventNotFound: isEventNotFound(cause),
 				});
 				setStatus("error");
 			});
 	}, []);
 
 	useEffect(() => {
-		fingerprintRef.current = fingerprint;
-
-		if (fingerprint !== null) {
-			send(fingerprint);
+		if (fingerprint === null) {
+			return;
 		}
-	}, [fingerprint, send]);
+
+		const payload = buildPayload(fingerprint, eventSlug);
+		payloadRef.current = payload;
+		send(payload);
+	}, [fingerprint, eventSlug, send]);
 
 	const retry = useCallback(() => {
-		const payload = fingerprintRef.current;
+		const payload = payloadRef.current;
 
 		if (payload === null) {
 			return;
@@ -144,6 +180,7 @@ export function useSendVisit(
 		fingerprintHash: response?.fingerprint_hash ?? null,
 		error: problem?.message ?? null,
 		canRetry: problem?.retryable ?? false,
+		eventNotFound: problem?.eventNotFound ?? false,
 		retry,
 	};
 }
