@@ -5,6 +5,11 @@ import type { VisitDto } from "../types/visit.type.ts";
 
 const API_BASE = "/api";
 
+/** Полный путь к эндпоинту API — в том числе для `src` картинки QR. */
+export function apiUrl(path: string): string {
+	return `${API_BASE}${path}`;
+}
+
 /**
  * Ошибка обращения к API: HTTP-статус и разобранные `errors` из контракта.
  * `status = 0` означает, что запрос не дошёл до сервера.
@@ -54,7 +59,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 
 	let response: Response;
 	try {
-		response = await fetch(`${API_BASE}${path}`, { ...init, headers });
+		response = await fetch(apiUrl(path), { ...init, headers });
 	} catch {
 		throw new ApiError(0, { detail: "Сервер недоступен" });
 	}

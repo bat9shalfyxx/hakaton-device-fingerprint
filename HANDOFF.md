@@ -1,7 +1,7 @@
 # HANDOFF.md — Device Fingerprint
 
 Дата: 2026-12-07  
-Текущий этап: **Этап 0 завершён. Этап 1 выполнен (ветка `feature/client-stage-1`), следующий — Этап 2.**  
+Текущий этап: **Этапы 0–2 выполнены (рабочая ветка `feature/client-stage-2`), следующий — Этап 3.**  
 Проект: монорепозиторий Device Fingerprint (React + Vite + TypeScript + Tailwind / Spring Boot + SQLite).  
 Старый путь: `C:\Users\shoki\OneDrive\Рабочий стол\pet-projects\device-fingerprint`  
 Новый путь: `C:\projects\device-fingerprint` — переезд выполнен, проект работает здесь.
@@ -21,7 +21,7 @@
 - Ветка `feature/client-pages` больше не нужна: её код вошёл в `master` через squash `c60e32d`, а docs-коммит `398b216` перенесён в новую ветку.
 - Текущая рабочая ветка: **`feature/client-stage-1`**, создана от `master` (`63e24a6`).
 - `HANDOFF.md` и `PLAN.md` закоммичены первым `docs:`-коммитом этой ветки; рабочее дерево чистое.
-- Этап 1 выполнен: роутер, layout'ы, страницы-заглушки (см. разделы 3 и 6).
+- Этапы 1–2 выполнены: роутер, layout'ы, страницы-заглушки, типы, API-клиент, сбор слепка (см. разделы 3 и 6).
 
 Перед началом любой новой работы:
 
@@ -115,12 +115,24 @@
 | `/admin` | `AdminLayout` | `AdminPage` |
 | любой другой | `PublicLayout` | `NotFoundPage` |
 
-Чего ещё нет (Этап 2 и далее):
+Данные и API (Этап 2):
+
+| Файл | Состояние |
+|---|---|
+| `src/types/event.type.ts` | `EventDto`, `CreateEventRequest` — разделы 4.2/4.3 |
+| `src/types/visit.type.ts` | `VisitDto`, `VisitRawData` — раздел 4.1 |
+| `src/types/api.type.ts` | `ApiErrors`, `ApiErrorBody` — общий формат ошибок, раздел 7 |
+| `src/lib/api.ts` | `apiUrl`, `ApiError`, `getEvents`, `createEvent`, `getVisits`, `createVisit` |
+| `src/lib/fingerprint.ts` | `collectFingerprintData()` — 10 полей, без хеша, `null` вместо `undefined` |
+| `src/hooks/useFingerprint.ts` | `useFingerprint()` — сбор при монтировании |
+| `src/lib/format.ts` | `formatDateTime`, `formatHash` |
+| `src/lib/qr.ts` | `getEventQrUrl(slug)` — URL PNG для QR |
+
+Чего ещё нет:
 
 - `src/components/` — UI-компонентов, fingerprint-, event- и admin-компонентов;
-- `src/hooks/` — `useFingerprint`, `useSendVisit`, `useVisits`, `useEvents`;
-- `src/lib/` — API-клиента, сбора слепка, форматирования и QR-утилит;
-- запросов к backend: на Этапе 1 намеренно нет ни одного `fetch`.
+- хуков `useSendVisit`, `useVisits`, `useEvents`;
+- страницы пока не вызывают API: Admin — Этапы 3–4, отправка слепка — Этап 5.
 
 ## 4. Backend: что важно для frontend
 
@@ -152,8 +164,8 @@
 |---|---|
 | 0. Подготовка проекта | Завершён |
 | 1. Роутинг, layouts, страницы-заглушки | Завершён (ветка `feature/client-stage-1`) |
-| 2. Типы, API-клиент, сбор слепка | **Следующий** |
-| 3. Admin: данные, статистика, фильтры, таблица | Ожидает; backend готов |
+| 2. Типы, API-клиент, сбор слепка | Завершён (ветка `feature/client-stage-2`) |
+| 3. Admin: данные, статистика, фильтры, таблица | **Следующий**; backend готов |
 | 4. Admin: QR-панель | Ожидает; backend QR готов |
 | 5. Landing: сбор и отправка слепка | Ожидает; `POST /api/visits/` готов |
 | 6. Event: переход по QR | Ожидает; зависит от Этапа 5 |
@@ -161,11 +173,11 @@
 | 8. Интеграция: proxy, телефон, контрольный пример | Ожидает |
 | 9. Финализация: lint/build, PR, документация | Ожидает |
 
-Backend полностью готов, поэтому порядок остаётся прежним: Этап 2, затем Admin (3–4), затем Landing/Event (5–6).
+Backend полностью готов, поэтому дальше: Admin (Этапы 3–4), затем Landing/Event (5–6).
 
-## 6. Этап 1 выполнен. Следующий — Этап 2
+## 6. Этапы 1–2 выполнены. Следующий — Этап 3
 
-Сделано в ветке `feature/client-stage-1`:
+Этап 1 (ветка `feature/client-stage-1`):
 
 1. `src/layouts/PublicLayout.tsx` и `src/layouts/AdminLayout.tsx` — каждый обёртывает свои маршруты через `<Outlet />`, дублирования нет.
 2. Страницы-заглушки `LandingPage`, `EventPage`, `AdminPage`, `NotFoundPage`.
@@ -173,7 +185,7 @@ Backend полностью готов, поэтому порядок остаё�
 4. Публичный layout не содержит ссылки на админку; админ-layout ссылается на сайт.
 5. Оформление по UI Guidelines, иконки `lucide-react`, mobile-first.
 
-Результаты проверок:
+Проверки Этапа 1:
 
 - `pnpm lint` — без ошибок;
 - `pnpm build` — успешно (`tsc -b && vite build`);
@@ -183,13 +195,21 @@ Backend полностью готов, поэтому порядок остаё�
 
 Ограничение: визуальную проверку в браузере делает человек — headless-браузера в окружении нет.
 
-Этап 2 — следующий:
+Этап 2 выполнен:
 
-- `event.type.ts`, `visit.type.ts`, `api.type.ts`;
-- `lib/api.ts` — нативный `fetch`, `ApiError`;
-- `lib/fingerprint.ts` и `hooks/useFingerprint.ts`;
-- `lib/format.ts`, `lib/qr.ts`;
-- без клиентского хеширования.
+- `event.type.ts`, `visit.type.ts`, `api.type.ts` — типы под разделы 4.2/4.3, 4.1 и 7 контракта;
+- `lib/api.ts` — нативный `fetch`, `ApiError`, `apiUrl`;
+- `lib/fingerprint.ts` — `collectFingerprintData()`, 10 полей, `null` вместо `undefined` (иначе `JSON.stringify` теряет ключ);
+- `hooks/useFingerprint.ts` — сбор при монтировании;
+- `lib/format.ts` — `formatDateTime`, `formatHash`;
+- `lib/qr.ts` — `getEventQrUrl(slug)`;
+- хеш по-прежнему считается только на backend.
+
+Этап 3 — следующий:
+
+- Admin: загрузка `getVisits()` и `getEvents()`, состояния загрузки/ошибки/пустого списка;
+- статистика по визитам, фильтры, таблица с `overflow-x-auto`;
+- форматирование `created_at` и хеша через `lib/format.ts`.
 
 ## 7. Переезд из OneDrive в `C:\projects\device-fingerprint` — выполнен
 
