@@ -1,7 +1,7 @@
 # HANDOFF.md — Device Fingerprint
 
 Дата: 2026-12-07  
-Текущий этап: **Этапы 0–5 выполнены (рабочая ветка `feature/client-stage-5`), следующий — Этап 6.**  
+Текущий этап: **Этапы 0–6 выполнены (рабочая ветка `feature/client-stage-6`), следующий — Этап 7.**  
 Проект: монорепозиторий Device Fingerprint (React + Vite + TypeScript + Tailwind / Spring Boot + SQLite).  
 Старый путь: `C:\Users\shoki\OneDrive\Рабочий стол\pet-projects\device-fingerprint`  
 Новый путь: `C:\projects\device-fingerprint` — переезд выполнен, проект работает здесь.
@@ -21,7 +21,7 @@
 - Ветка `feature/client-pages` больше не нужна: её код вошёл в `master` через squash `c60e32d`, а docs-коммит `398b216` перенесён в новую ветку.
 - Текущая рабочая ветка: **`feature/client-stage-3`**, создана от `master` (`1495f5f`).
 - `HANDOFF.md` и `PLAN.md` закоммичены в ветках этапов; незакоммиченных правок кода нет.
-- Этапы 1–5 выполнены: роутер, layout'ы, типы, API-клиент, сбор и отправка слепка, дашборд и QR-панель админки (см. разделы 3 и 6).
+- Этапы 1–6 выполнены: роутер, layout'ы, типы, API-клиент, отправка слепка с Landing и Event, дашборд и QR-панель админки (см. разделы 3 и 6).
 
 Перед началом любой новой работы:
 
@@ -149,20 +149,28 @@ QR-панель (Этап 4):
 | `src/components/admin/EventPicker.tsx` | `<select>` с названием и slug мероприятия |
 | `src/components/admin/QrImage.tsx` | `<img src=getEventQrUrl(slug)>`, статусы loading/loaded/error, «QR недоступен» при 404 |
 | `src/components/admin/QrActions.tsx` | «Скачать PNG» (`download`) и «Открыть в новой вкладке» (`target=_blank`), показ `public_url` |
+
 Landing и отправка слепка (Этап 5):
 
 | Файл | Состояние |
 |---|---|
-| `src/hooks/useSendVisit.ts` | `useSendVisit(fingerprint)`: статусы idle/sending/success/error, отправка через `createVisit`, дедупликация в StrictMode, retry только для сети и 5xx |
+| `src/hooks/useSendVisit.ts` | `useSendVisit(fingerprint, eventSlug?)`: статусы idle/sending/success/error, дедупликация в StrictMode, retry только для сети и 5xx, `eventNotFound` для терминальной ошибки |
 | `src/components/landing/FingerprintReport.tsx` | Показывает 10 собранных полей |
 | `src/components/landing/SendStatus.tsx` | Индикатор idle/sending/success/error, кнопка «Повторить» только для retryable-ошибок |
 | `src/components/landing/VisitResultCard.tsx` | `visit_id` и короткий хеш после успешной отправки |
 | `src/pages/LandingPage.tsx` | Сборка: `useFingerprint` + `useSendVisit`, отправка на монтировании |
+
+Event и переход по QR (Этап 6):
+
+| Файл | Состояние |
+|---|---|
+| `src/pages/EventPage.tsx` | `slug` из `useParams`, `source` из `useSearchParams`, бейдж «Переход по QR-коду», экран «Мероприятие не найдено» без retry |
+| `src/hooks/useSendVisit.ts` | второй аргумент `eventSlug`: `event_slug` попадает в тело POST только при непустом slug |
+
 Чего ещё нет:
 
 - `src/components/` — общих UI-компонентов и fingerprint/event-виджетов (пока только `admin/`);
-- хука `useSendVisit`;
-- поведения Event-страницы по QR (Этап 6) и полировки (Этап 7).
+- полировки (Этап 7) и интеграционной проверки с телефона (Этап 8).
 
 ## 4. Backend: что важно для frontend
 
@@ -198,14 +206,14 @@ Landing и отправка слепка (Этап 5):
 | 3. Admin: данные, статистика, фильтры, таблица | Завершён (ветка `feature/client-stage-3`) |
 | 4. Admin: QR-панель | Завершён (ветка `feature/client-stage-4`) |
 | 5. Landing: сбор и отправка слепка | Завершён (ветка `feature/client-stage-5`) |
-| 6. Event: переход по QR | **Следующий** |
-| 7. Полировка: состояния, responsive, a11y, StrictMode | Ожидает |
+| 6. Event: переход по QR | Завершён (ветка `feature/client-stage-6`) |
+| 7. Полировка: состояния, responsive, a11y, StrictMode | **Следующий** |
 | 8. Интеграция: proxy, телефон, контрольный пример | Ожидает |
 | 9. Финализация: lint/build, PR, документация | Ожидает |
 
 Backend полностью готов, поэтому дальше: Admin (Этапы 3–4), затем Landing/Event (5–6).
 
-## 6. Этапы 1–5 выполнены. Следующий — Этап 6
+## 6. Этапы 1–6 выполнены. Следующий — Этап 7
 
 Этап 1 (ветка `feature/client-stage-1`):
 
@@ -266,10 +274,24 @@ Backend полностью готов, поэтому дальше: Admin (Эт�
 - в базе `raw_data` содержит все 10 полей, `event_slug` и `event_name` = `null`;
 - каждый заход создаёт ровно один визит (в базе +1 за загрузку), хеш одинаковый для одного устройства: `e042422d1ea72c1a…`.
 
-Этап 6 — следующий:
+Этап 6 выполнен:
 
-- Event-страница: чтение `event_slug` из URL, привязка визита к мероприятию, состояния ошибок (мероприятие не найдено);
-- общий механизм отправки с `event_slug` для Landing и Event.
+- `slug` из `useParams`, `source` из `useSearchParams`; `?source=qr` — только бейдж, в тело POST не попадает;
+- пустой или пробельный slug — экран «Мероприятие не найдено», POST не отправляется вовсе;
+- 400 с ошибкой поля `event_slug` и 404 — терминальная ошибка, экран «Мероприятие не найдено» без кнопки «Повторить»;
+- сеть и 5xx — обычный retry через `SendStatus`;
+- `useSendVisit(fingerprint, eventSlug)` добавляет `event_slug` только при непустом slug.
+
+Живая проверка 2026-12-07 (backend 8080 + `pnpm dev` + headless Edge):
+
+- `/event/den-otkrytyh-dverej?source=qr` → +1 визит (id 12) с `event_slug = den-otkrytyh-dverej`; на экране бейдж «Переход по QR-коду» и «Визит создан #12»;
+- `/event/nesushchestvuyushchiy-slug` → экран «Мероприятие не найдено», число визитов не изменилось (+0), кнопки «Повторить» нет;
+- в сохранённых данных нет `source`/`qr`: `raw_data` — те же 10 полей, `event_slug` только на верхнем уровне.
+
+Этап 7 — следующий:
+
+- полировка: состояния загрузки и ошибок на всех страницах, responsive, a11y, StrictMode;
+- проход по чек-листу UI Guidelines из `AGENTS.md`.
 
 ## 7. Переезд из OneDrive в `C:\projects\device-fingerprint` — выполнен
 
