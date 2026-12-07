@@ -1,7 +1,7 @@
 # HANDOFF.md — Device Fingerprint
 
 Дата: 2026-12-07  
-Текущий этап: **Этап 0 завершён. Этап 1 в работе — ветка `feature/client-stage-1`.**  
+Текущий этап: **Этап 0 завершён. Этап 1 выполнен (ветка `feature/client-stage-1`), следующий — Этап 2.**  
 Проект: монорепозиторий Device Fingerprint (React + Vite + TypeScript + Tailwind / Spring Boot + SQLite).  
 Старый путь: `C:\Users\shoki\OneDrive\Рабочий стол\pet-projects\device-fingerprint`  
 Новый путь: `C:\projects\device-fingerprint` — переезд выполнен, проект работает здесь.
@@ -21,7 +21,7 @@
 - Ветка `feature/client-pages` больше не нужна: её код вошёл в `master` через squash `c60e32d`, а docs-коммит `398b216` перенесён в новую ветку.
 - Текущая рабочая ветка: **`feature/client-stage-1`**, создана от `master` (`63e24a6`).
 - `HANDOFF.md` и `PLAN.md` закоммичены первым `docs:`-коммитом этой ветки; рабочее дерево чистое.
-- Этап 1 в работе: роутер, layout'ы, страницы-заглушки.
+- Этап 1 выполнен: роутер, layout'ы, страницы-заглушки (см. разделы 3 и 6).
 
 Перед началом любой новой работы:
 
@@ -91,25 +91,36 @@
 
 ## 3. Текущая архитектура frontend
 
-Сейчас в `apps/client/src` только каркас:
+Каркас Этапа 1:
 
 | Файл | Состояние |
 |---|---|
 | `src/main.tsx` | Точка входа: `StrictMode`, импорт CSS, root guard |
-| `src/App.tsx` | Временная заглушка с Tailwind-карточкой «Каркас фронтенда готов» |
+| `src/App.tsx` | `BrowserRouter` + декларативные `Routes`, вложенные layout-маршруты |
+| `src/layouts/PublicLayout.tsx` | Шапка с логотипом, `main` с `Outlet`, футер; ссылки на админку нет |
+| `src/layouts/AdminLayout.tsx` | Заголовок «Админ-панель», навигация «Визиты», ссылка «На сайт» |
+| `src/pages/LandingPage.tsx` | `/` — описание сервиса и три карточки возможностей |
+| `src/pages/EventPage.tsx` | `/event/:slug` — показывает `slug` из URL, данных ещё нет |
+| `src/pages/AdminPage.tsx` | `/admin` — пустое состояние будущей таблицы |
+| `src/pages/NotFoundPage.tsx` | `*` — 404 со ссылкой на главную |
 | `src/index.css` | `@import "tailwindcss";` |
 | `src/types/fingerprint.type.ts` | `FingerprintData`, `VisitPayload`, `VisitResponse` — зеркало раздела 2 контракта |
 
-Чего ещё нет:
+Маршруты:
 
-- `src/layouts/` — нет `PublicLayout` и `AdminLayout`;
-- `src/pages/` — нет `LandingPage`, `EventPage`, `AdminPage`, `NotFoundPage`;
-- `src/components/` — нет UI-компонентов, fingerprint-, event- и admin-компонентов;
-- `src/hooks/` — нет `useFingerprint`, `useSendVisit`, `useVisits`, `useEvents`;
-- `src/lib/` — нет API-клиента, сбора слепка, форматирования и QR-утилит;
-- роутера нет: `react-router-dom` установлен, но `BrowserRouter`/`Routes` ещё не подключены.
+| URL | Layout | Страница |
+|---|---|---|
+| `/` | `PublicLayout` | `LandingPage` |
+| `/event/:slug` | `PublicLayout` | `EventPage` |
+| `/admin` | `AdminLayout` | `AdminPage` |
+| любой другой | `PublicLayout` | `NotFoundPage` |
 
-Текущий `App.tsx` — только визуальная проверка Tailwind, не финальная страница. На Этапе 1 его нужно заменить на роутер.
+Чего ещё нет (Этап 2 и далее):
+
+- `src/components/` — UI-компонентов, fingerprint-, event- и admin-компонентов;
+- `src/hooks/` — `useFingerprint`, `useSendVisit`, `useVisits`, `useEvents`;
+- `src/lib/` — API-клиента, сбора слепка, форматирования и QR-утилит;
+- запросов к backend: на Этапе 1 намеренно нет ни одного `fetch`.
 
 ## 4. Backend: что важно для frontend
 
@@ -140,8 +151,8 @@
 | Этап | Статус |
 |---|---|
 | 0. Подготовка проекта | Завершён |
-| 1. Роутинг, layouts, страницы-заглушки | **В работе**: `feature/client-stage-1` |
-| 2. Типы, API-клиент, сбор слепка | Ожидает |
+| 1. Роутинг, layouts, страницы-заглушки | Завершён (ветка `feature/client-stage-1`) |
+| 2. Типы, API-клиент, сбор слепка | **Следующий** |
 | 3. Admin: данные, статистика, фильтры, таблица | Ожидает; backend готов |
 | 4. Admin: QR-панель | Ожидает; backend QR готов |
 | 5. Landing: сбор и отправка слепка | Ожидает; `POST /api/visits/` готов |
@@ -152,32 +163,27 @@
 
 Backend полностью готов, поэтому порядок остаётся прежним: Этап 2, затем Admin (3–4), затем Landing/Event (5–6).
 
-## 6. Следующие шаги: Этап 1
+## 6. Этап 1 выполнен. Следующий — Этап 2
 
-Цель: получить навигационный каркас без бизнес-логики.
+Сделано в ветке `feature/client-stage-1`:
 
-1. Создать ветку `feature/client-stage-1` от актуального `master`.
-2. Добавить `src/layouts/PublicLayout.tsx` и `src/layouts/AdminLayout.tsx`.
-3. Добавить страницы-заглушки:
-   - `src/pages/LandingPage.tsx` — `/`;
-   - `src/pages/EventPage.tsx` — `/event/:slug`;
-   - `src/pages/AdminPage.tsx` — `/admin`;
-   - `src/pages/NotFoundPage.tsx` — `*`.
-4. Подключить `BrowserRouter` и декларативные `Routes` (без data-router/loaders).
-5. Сделать разные layout'ы для публичных страниц и админки; в публичном layout не показывать ссылку на админку.
-6. Оформить заглушки по UI Guidelines; использовать `lucide-react` для иконок, если они нужны.
-7. Проверить прямые URL, refresh на `/event/test` и `/admin`, 404, mobile-вёрстку.
-8. Прогнать `pnpm lint` и `pnpm build`.
+1. `src/layouts/PublicLayout.tsx` и `src/layouts/AdminLayout.tsx` — каждый обёртывает свои маршруты через `<Outlet />`, дублирования нет.
+2. Страницы-заглушки `LandingPage`, `EventPage`, `AdminPage`, `NotFoundPage`.
+3. `BrowserRouter` + декларативные `Routes` в `App.tsx` (без data-router/loaders).
+4. Публичный layout не содержит ссылки на админку; админ-layout ссылается на сайт.
+5. Оформление по UI Guidelines, иконки `lucide-react`, mobile-first.
 
-Acceptance Этапа 1:
+Результаты проверок:
 
-- все три страницы открываются по своим URL;
-- неизвестный маршрут даёт 404;
-- layout'ы не дублируются;
-- `pnpm lint` и `pnpm build` зелёные;
-- данные ещё не запрашиваются, никаких `fetch` на этом этапе нет.
+- `pnpm lint` — без ошибок;
+- `pnpm build` — успешно (`tsc -b && vite build`);
+- прямые URL `/`, `/event/test`, `/admin`, `/admin/unknown`, `/unknown-route` отдают оболочку приложения (200, history fallback работает);
+- все модули `src/**` трансформируются Vite без ошибок;
+- данных нет, `fetch` отсутствует.
 
-После Этапа 1 — Этап 2:
+Ограничение: визуальную проверку в браузере делает человек — headless-браузера в окружении нет.
+
+Этап 2 — следующий:
 
 - `event.type.ts`, `visit.type.ts`, `api.type.ts`;
 - `lib/api.ts` — нативный `fetch`, `ApiError`;
@@ -215,6 +221,19 @@ Acceptance Этапа 1:
 
 ## 8. Важные нюансы и обойдённые проблемы
 
+### Песочница workspace-write не даёт писать в подпапки проекта (2026-12-07)
+
+Наблюдалось в сессии с политикой `workspace-write`:
+
+- `biome check --write .` и `pnpm lint:fix` — `fs/io INTERNAL: Отказано в доступе (os error 5)` на каждом файле;
+- `pnpm build` — `TS5033 ... EPERM: operation not permitted, mkdir '...\apps\client\node_modules\.tmp'`;
+- создание файла из `pwsh` в `apps/client/src` — отказ в доступе.
+
+При этом корень проекта и `.git` после починки прав (раздел ниже) доступны на запись, а файловые инструменты DSH пишут в `apps/**` без ошибок.
+
+Наблюдение: команды оболочки получают ограниченный токен и пишут только туда, где есть явная запись для пользователя (корень и `.git`); на `apps/**` таких записей нет. Проверено: `whoami /groups` показывает низкий уровень целостности и `Администраторы` в режиме deny-only.
+
+Обход, который сработал: запускать `pnpm` / `biome` / `vite` с разрешением полного доступа (подтверждение в диалоге). Чтение (`git status`, `git log`, `pnpm lint` без `--write`) работает и в песочнице. Если это повторится — проще переключить сессию в полный доступ, чем чинить ACL по каталогам.
 ### Права Windows на папку проекта и `.git` (починено 2026-12-07)
 
 В новой сессии DSH не смог выдать доступ к `C:\projects\device-fingerprint` (Win32 5 при настройке прав), а `git fetch` падал с `cannot open '.git/FETCH_HEAD': Permission denied`.
