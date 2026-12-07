@@ -2,27 +2,52 @@ import { ChevronDown, Inbox } from "lucide-react";
 import { Fragment, useState } from "react";
 import { formatDateTime, formatHash } from "../../lib/format.ts";
 import type { VisitDto } from "../../types/visit.type.ts";
+import CopyHashButton from "./CopyHashButton.tsx";
 import VisitDetails from "./VisitDetails.tsx";
 import VisitRow from "./VisitRow.tsx";
 
 interface VisitsTableProps {
 	visits: VisitDto[];
+	/** Есть активные поиск/фильтр — пустота объясняется иначе. */
+	hasActiveFilters?: boolean;
+	onResetFilters?: () => void;
 }
 
 /**
  * Таблица визитов: desktop — таблица с `overflow-x-auto`,
  * mobile — карточки, чтобы строки не ломали вёрстку.
  */
-export default function VisitsTable({ visits }: VisitsTableProps) {
+export default function VisitsTable({
+	visits,
+	hasActiveFilters = false,
+	onResetFilters,
+}: VisitsTableProps) {
 	const [expandedId, setExpandedId] = useState<number | null>(null);
 
 	if (visits.length === 0) {
 		return (
 			<div className="rounded-lg bg-white p-10 text-center shadow-sm">
-				<Inbox className="mx-auto h-6 w-6 text-gray-400" aria-hidden="true" />
-				<p className="mt-3 text-gray-500">
-					Визитов не найдено. Измените фильтры или обновите список.
+				<span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-gray-100">
+					<Inbox className="h-6 w-6 text-gray-400" aria-hidden="true" />
+				</span>
+				<p className="mt-4 font-medium text-gray-900">
+					{hasActiveFilters ? "Ничего не найдено" : "Пока нет ни одного визита"}
 				</p>
+				<p className="mx-auto mt-1 max-w-md text-sm text-gray-500">
+					{hasActiveFilters
+						? "Измените поисковый запрос или сбросьте фильтры."
+						: "Визиты появятся здесь, как только кто-то откроет сайт или отсканирует QR-код мероприятия."}
+				</p>
+
+				{hasActiveFilters && onResetFilters && (
+					<button
+						type="button"
+						onClick={onResetFilters}
+						className="mt-4 inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2 text-gray-700 transition-colors hover:bg-gray-50 focus:ring-2 focus:ring-blue-500 focus:outline-none"
+					>
+						Сбросить фильтры
+					</button>
+				)}
 			</div>
 		);
 	}
@@ -100,24 +125,26 @@ export default function VisitsTable({ visits }: VisitsTableProps) {
 							key={visit.id}
 							className="rounded-lg bg-white p-4 shadow-sm"
 						>
-							<div className="flex items-start justify-between gap-3">
-								<div>
-									<p className="font-medium text-gray-900">
-										{visit.event_name ?? "Прямой заход"}
-									</p>
-									<p className="mt-1 text-xs text-gray-500">
-										{formatDateTime(visit.created_at)}
-									</p>
-								</div>
+							<p className="font-medium text-gray-900">
+								{visit.event_name ?? "Прямой заход"}
+							</p>
+							<p className="mt-1 text-xs text-gray-500">
+								{formatDateTime(visit.created_at)}
+							</p>
+
+							<div className="mt-3 flex flex-wrap items-center gap-2">
 								<span className="rounded-lg bg-blue-50 px-2 py-1 font-mono text-xs text-blue-600">
 									{formatHash(visit.fingerprint_hash, 8)}
 								</span>
+								<CopyHashButton hash={visit.fingerprint_hash} />
 							</div>
 
 							<dl className="mt-3 grid grid-cols-2 gap-3 text-sm">
 								<div>
 									<dt className="text-xs text-gray-500">Устройство</dt>
-									<dd className="mt-1 text-gray-900">{rawData.platform}</dd>
+									<dd className="mt-1 break-words text-gray-900">
+										{rawData.platform}
+									</dd>
 								</div>
 								<div>
 									<dt className="text-xs text-gray-500">Экран</dt>

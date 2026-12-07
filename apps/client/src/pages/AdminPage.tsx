@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import QrSection from "../components/admin/QrSection.tsx";
 import StatsCards from "../components/admin/StatsCards.tsx";
 import VisitsTable from "../components/admin/VisitsTable.tsx";
+import VisitsTableSkeleton from "../components/admin/VisitsTableSkeleton.tsx";
 import VisitsToolbar, {
 	ALL_EVENTS,
 	DIRECT_VISITS,
@@ -89,6 +90,13 @@ export default function AdminPage() {
 		});
 	}, [allVisits, eventFilter, search]);
 
+	const hasActiveFilters = search.trim() !== "" || eventFilter !== ALL_EVENTS;
+
+	const resetFilters = () => {
+		setSearch("");
+		setEventFilter(ALL_EVENTS);
+	};
+
 	const handleRefresh = () => {
 		refreshVisits();
 		refreshEvents();
@@ -151,12 +159,20 @@ export default function AdminPage() {
 			</div>
 
 			<div className="mt-6">
-				{visits === null ? (
+				{visits === null && isVisitsLoading && <VisitsTableSkeleton />}
+
+				{visits === null && !isVisitsLoading && (
 					<p className="rounded-lg bg-white p-10 text-center text-gray-500 shadow-sm">
-						{isVisitsLoading ? "Загружаем визиты…" : "Визиты не загружены."}
+						Визиты не загружены. Нажмите «Обновить», чтобы попробовать снова.
 					</p>
-				) : (
-					<VisitsTable visits={filteredVisits} />
+				)}
+
+				{visits !== null && (
+					<VisitsTable
+						visits={filteredVisits}
+						hasActiveFilters={hasActiveFilters}
+						onResetFilters={resetFilters}
+					/>
 				)}
 			</div>
 		</section>

@@ -5,6 +5,7 @@ import {
 	MousePointerClick,
 } from "lucide-react";
 import type { VisitDto } from "../../types/visit.type.ts";
+import Skeleton from "../ui/Skeleton.tsx";
 
 interface StatsCardsProps {
 	visits: VisitDto[];
@@ -30,15 +31,25 @@ export default function StatsCards({
 	];
 
 	return (
-		<div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+		<div
+			className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4"
+			aria-busy={isLoading}
+		>
 			{cards.map(({ label, value, icon: Icon }) => (
 				<article key={label} className="rounded-lg bg-white p-6 shadow-sm">
 					<div className="flex items-start justify-between gap-4">
-						<div>
+						<div className="min-w-0 flex-1">
 							<p className="text-sm text-gray-500">{label}</p>
-							<p className="mt-2 text-3xl font-semibold text-gray-900">
-								{isLoading ? "—" : value}
-							</p>
+							{isLoading ? (
+								<>
+									<Skeleton className="mt-2 h-8 w-16" />
+									<span className="sr-only">Загрузка…</span>
+								</>
+							) : (
+								<p className="mt-2 text-3xl font-semibold text-gray-900">
+									{value}
+								</p>
+							)}
 						</div>
 						<span className="rounded-lg bg-blue-50 p-2 text-blue-600">
 							<Icon className="h-5 w-5" aria-hidden="true" />
