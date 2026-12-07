@@ -142,6 +142,14 @@ QR кодирует `public_url` мероприятия: `<app.public-base-url>/
   `{ "status": "error", "errors": { "slug": "Slug already exists" } }`
 - `slug` — непустая строка; в `public_url` кодируется как path segment.
 
+### 4.4. DELETE /api/events/{id}
+Удаляет мероприятие. Связанные визиты остаются в базе, но их `event_slug` и `event_name` становятся `null`.
+
+**Response 204 (No Content).**
+
+- 404, если Event не найден: `{ "status": "error", "errors": { "detail": "Event not found" } }`.
+- Визиты не удаляются каскадно: история посещений сохраняется.
+
 ## 5. Соответствие frontend-типам
 `apps/client/src/types/fingerprint.type.ts` — зеркало раздела 2.
 При изменении контракта правим оба места в одном PR (метка `contract`).

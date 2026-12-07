@@ -1,6 +1,8 @@
 package com.fingerprint.demo.event;
 
 import com.fingerprint.demo.common.exception.ApiException;
+import com.fingerprint.demo.visit.Visit;
+import com.fingerprint.demo.visit.VisitRepository;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.time.LocalDateTime;
@@ -28,10 +30,15 @@ import org.springframework.web.util.UriUtils;
 public class EventService {
 
     private final EventRepository eventRepository;
+    private final VisitRepository visitRepository;
     private final String publicBaseUrl;
 
-    public EventService(EventRepository eventRepository, @Value("${app.public-base-url}") String publicBaseUrl) {
+    public EventService(
+            EventRepository eventRepository,
+            VisitRepository visitRepository,
+            @Value("${app.public-base-url}") String publicBaseUrl) {
         this.eventRepository = eventRepository;
+        this.visitRepository = visitRepository;
         this.publicBaseUrl = publicBaseUrl == null ? "" : publicBaseUrl.replaceAll("/+$", "");
     }
 
@@ -77,6 +84,31 @@ public class EventService {
         }
 
         return toDto(event);
+    }
+
+    /**
+     * Удаляет мероприятие, сохраняя историю визитов.
+     *
+     * <p>Визиты не удаляются: у них обнуляется {@code event}, поэтому в API они
+     * становятся «прямыми заходами» с {@code event_slug = null} и
+     * {@code event_name = null}. Визиты сохраняются до удаления мероприятия,
+     * чтобы не нарушить внешний ключ. Операция атомарна.
+     *
+     * @throws ApiException 404, если мероприятия с таким id нет
+     */
+    @Transactional
+    public void delete(Long id) {
+        Event event = eventRepository
+                .findById(id)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, Map.of("detail", "Event not found")));
+
+        List<Visit> visits = visitRepository.findByEventId(id);
+        for (Visit visit : visits) {
+            visit.setEvent(null);
+        }
+        visitRepository.saveAll(visits);
+
+        eventRepository.delete(event);
     }
 
     /**
