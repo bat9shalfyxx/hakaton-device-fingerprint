@@ -1,7 +1,7 @@
 # HANDOFF.md — Device Fingerprint
 
 Дата: 2026-12-07  
-Текущий этап: **Этапы 0–2 выполнены (рабочая ветка `feature/client-stage-2`), следующий — Этап 3.**  
+Текущий этап: **Этапы 0–3 выполнены (рабочая ветка `feature/client-stage-3`), следующий — Этап 4.**  
 Проект: монорепозиторий Device Fingerprint (React + Vite + TypeScript + Tailwind / Spring Boot + SQLite).  
 Старый путь: `C:\Users\shoki\OneDrive\Рабочий стол\pet-projects\device-fingerprint`  
 Новый путь: `C:\projects\device-fingerprint` — переезд выполнен, проект работает здесь.
@@ -17,11 +17,11 @@
 
 - Этап 0 «Подготовка проекта» выполнен: PR [#17](https://github.com/bat9shalfyxx/hakaton-device-fingerprint/pull/17) (squash-мерж `c60e32d`) в `master`.
 - Backend продвинулся вперёд: PR #19 (`f9872cc`) и PR #21 (`63e24a6`) добавили `POST /api/visits/`, обработку ошибок и тесты.
-- `origin/master` = `63e24a6`; локальный `master` ему равен (отставание устранено 2026-12-07).
+- `origin/master` = `1495f5f` (мержи PR #23 и #25); локальный `master` ему равен.
 - Ветка `feature/client-pages` больше не нужна: её код вошёл в `master` через squash `c60e32d`, а docs-коммит `398b216` перенесён в новую ветку.
-- Текущая рабочая ветка: **`feature/client-stage-1`**, создана от `master` (`63e24a6`).
-- `HANDOFF.md` и `PLAN.md` закоммичены первым `docs:`-коммитом этой ветки; рабочее дерево чистое.
-- Этапы 1–2 выполнены: роутер, layout'ы, страницы-заглушки, типы, API-клиент, сбор слепка (см. разделы 3 и 6).
+- Текущая рабочая ветка: **`feature/client-stage-3`**, создана от `master` (`1495f5f`).
+- `HANDOFF.md` и `PLAN.md` закоммичены в ветках этапов; незакоммиченных правок кода нет.
+- Этапы 1–3 выполнены: роутер, layout'ы, типы, API-клиент, сбор слепка и дашборд админки (см. разделы 3 и 6).
 
 Перед началом любой новой работы:
 
@@ -128,11 +128,24 @@
 | `src/lib/format.ts` | `formatDateTime`, `formatHash` |
 | `src/lib/qr.ts` | `getEventQrUrl(slug)` — URL PNG для QR |
 
+Админка (Этап 3):
+
+| Файл | Состояние |
+|---|---|
+| `src/hooks/useVisits.ts` | `useVisits()` — визиты: независимый статус, refresh через тик, старые данные не стираются |
+| `src/hooks/useEvents.ts` | `useEvents()` — мероприятия для фильтра, те же правила |
+| `src/components/admin/StatsCards.tsx` | 4 карточки: всего, уникальных устройств, с мероприятий, прямых заходов |
+| `src/components/admin/VisitsToolbar.tsx` | Поиск, фильтр по мероприятию, кнопка «Обновить», счётчик «Показано X из Y» |
+| `src/components/admin/VisitsTable.tsx` | Таблица (`overflow-x-auto`) на desktop, карточки на mobile |
+| `src/components/admin/VisitRow.tsx` | Строка таблицы с кнопкой раскрытия деталей |
+| `src/components/admin/VisitDetails.tsx` | Раскрывающиеся детали: 10 полей, полный хеш, дата |
+| `src/pages/AdminPage.tsx` | Сборка дашборда: хуки, фильтрация и поиск на клиенте |
+
 Чего ещё нет:
 
-- `src/components/` — UI-компонентов, fingerprint-, event- и admin-компонентов;
-- хуков `useSendVisit`, `useVisits`, `useEvents`;
-- страницы пока не вызывают API: Admin — Этапы 3–4, отправка слепка — Этап 5.
+- `src/components/` — общих UI-компонентов и fingerprint/event-виджетов (пока только `admin/`);
+- хука `useSendVisit`;
+- QR-панели админки — Этап 4; отправки слепка — Этап 5.
 
 ## 4. Backend: что важно для frontend
 
@@ -165,8 +178,8 @@
 | 0. Подготовка проекта | Завершён |
 | 1. Роутинг, layouts, страницы-заглушки | Завершён (ветка `feature/client-stage-1`) |
 | 2. Типы, API-клиент, сбор слепка | Завершён (ветка `feature/client-stage-2`) |
-| 3. Admin: данные, статистика, фильтры, таблица | **Следующий**; backend готов |
-| 4. Admin: QR-панель | Ожидает; backend QR готов |
+| 3. Admin: данные, статистика, фильтры, таблица | Завершён (ветка `feature/client-stage-3`) |
+| 4. Admin: QR-панель | **Следующий**; backend QR готов |
 | 5. Landing: сбор и отправка слепка | Ожидает; `POST /api/visits/` готов |
 | 6. Event: переход по QR | Ожидает; зависит от Этапа 5 |
 | 7. Полировка: состояния, responsive, a11y, StrictMode | Ожидает |
@@ -175,7 +188,7 @@
 
 Backend полностью готов, поэтому дальше: Admin (Этапы 3–4), затем Landing/Event (5–6).
 
-## 6. Этапы 1–2 выполнены. Следующий — Этап 3
+## 6. Этапы 1–3 выполнены. Следующий — Этап 4
 
 Этап 1 (ветка `feature/client-stage-1`):
 
@@ -205,11 +218,20 @@ Backend полностью готов, поэтому дальше: Admin (Эт�
 - `lib/qr.ts` — `getEventQrUrl(slug)`;
 - хеш по-прежнему считается только на backend.
 
-Этап 3 — следующий:
+Этап 3 выполнен:
 
-- Admin: загрузка `getVisits()` и `getEvents()`, состояния загрузки/ошибки/пустого списка;
-- статистика по визитам, фильтры, таблица с `overflow-x-auto`;
-- форматирование `created_at` и хеша через `lib/format.ts`.
+- `useVisits` и `useEvents` — независимые статусы, refresh через тик, старые данные сохраняются при обновлении;
+- `StatsCards` — 4 карточки, считаются на клиенте по загруженным визитам;
+- `VisitsToolbar` — поиск, фильтр «все / прямые заходы / мероприятие», обновление, счётчик;
+- `VisitsTable` + `VisitRow` + `VisitDetails` — таблица с `overflow-x-auto` на desktop и карточки на mobile;
+- фильтрация только на клиенте (`useState` + `Array.filter`);
+- если мероприятия не загрузились, варианты фильтра берутся из `event_slug`/`event_name` визитов;
+- `getApiErrorMessage()` в `lib/api.ts` — общий разбор ошибок для хуков.
+
+Этап 4 — следующий:
+
+- QR-панель админки: выбор мероприятия и картинка QR через `getEventQrUrl(slug)`;
+- показ `public_url`, пустое состояние без мероприятий.
 
 ## 7. Переезд из OneDrive в `C:\projects\device-fingerprint` — выполнен
 
