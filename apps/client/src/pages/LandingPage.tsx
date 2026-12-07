@@ -1,5 +1,6 @@
 import { Fingerprint, QrCode, Users } from "lucide-react";
 import FingerprintReport from "../components/landing/FingerprintReport.tsx";
+import FingerprintReportSkeleton from "../components/landing/FingerprintReportSkeleton.tsx";
 import SendStatus from "../components/landing/SendStatus.tsx";
 import VisitResultCard from "../components/landing/VisitResultCard.tsx";
 import { useFingerprint } from "../hooks/useFingerprint.ts";
@@ -71,8 +72,10 @@ export default function LandingPage() {
 						/>
 					)}
 
-				{fingerprint !== null && (
+				{fingerprint !== null ? (
 					<FingerprintReport fingerprint={fingerprint} />
+				) : (
+					<FingerprintReportSkeleton />
 				)}
 			</div>
 		</div>

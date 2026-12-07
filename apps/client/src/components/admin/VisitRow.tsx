@@ -1,6 +1,7 @@
 import { ChevronDown } from "lucide-react";
 import { formatDateTime, formatHash } from "../../lib/format.ts";
 import type { VisitDto } from "../../types/visit.type.ts";
+import CopyHashButton from "./CopyHashButton.tsx";
 
 interface VisitRowProps {
 	visit: VisitDto;
@@ -55,12 +56,15 @@ export default function VisitRow({
 			</td>
 
 			<td className="border-b border-gray-100 px-4 py-3">
-				<span
-					className="font-mono text-xs text-gray-700"
-					title={visit.fingerprint_hash}
-				>
-					{formatHash(visit.fingerprint_hash)}
-				</span>
+				<div className="flex items-center gap-2">
+					<span
+						className="font-mono text-xs text-gray-700"
+						title={visit.fingerprint_hash}
+					>
+						{formatHash(visit.fingerprint_hash)}
+					</span>
+					<CopyHashButton hash={visit.fingerprint_hash} />
+				</div>
 			</td>
 
 			<td className="border-b border-gray-100 px-4 py-3 text-right">
